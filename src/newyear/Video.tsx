@@ -7,7 +7,7 @@ for (const weight of ['600', '700']) {
   loadFont({family: 'NYInter', weight, url: staticFile(`kit/fonts/inter-latin-${weight}-normal.woff2`)});
 }
 
-export const FPS = 30;
+export const FPS = 60;
 const HOOK = 5 * FPS;
 const CARD = 3 * FPS;
 const ROUND_SIZE = 15;
@@ -33,12 +33,12 @@ const Background: React.FC = () => {
   return (
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 0%, #2b1b5e, #07071a 70%)'}}>
       {Array.from({length: 70}, (_, i) => {
-        const y = (random(`y${i}`) * 1500 + frame * (1 + random(`s${i}`) * 2)) % 1500;
+        const y = (random(`y${i}`) * 1500 + frame * (0.5 + random(`s${i}`))) % 1500;
         const size = 6 + random(`z${i}`) * 10;
         return (
           <div key={i} style={{position: 'absolute', left: random(`x${i}`) * 2560, top: y - 30, width: size, height: size,
             borderRadius: i % 2 ? '50%' : 3, background: ['#FFD60A', PINK, BLUE, '#30D158'][i % 4], opacity: 0.45,
-            transform: `rotate(${frame * 3 + i * 40}deg)`}} />
+            transform: `rotate(${frame * 1.5 + i * 40}deg)`}} />
         );
       })}
     </AbsoluteFill>

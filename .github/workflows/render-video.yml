@@ -24,7 +24,7 @@ on:
       chunk_frames:
         description: 'Frames per piece (max 256 pieces)'
         required: false
-        default: '270'
+        default: '540'
       frames:
         description: 'Optional frame range a-b (smoke tests only; empty = the whole composition)'
         required: false
