@@ -9,10 +9,14 @@ const LEVELS = [
   {name: 'Easy', sec: 6, tint: C.green, count: 15},
   {name: 'Medium', sec: 7, tint: C.orange, count: 15},
   {name: 'Hard', sec: 10, tint: C.red, count: 15},
-  {name: 'Bonus', sec: 10, tint: C.yellow, count: 5},
 ];
+/** One bonus game follows each of these movie questions; the last one is the finale. */
+const BONUS_AFTER = [10, 20, 30, 40, 45];
+const BONUS_LEVEL = {name: 'Bonus', sec: 10, tint: C.yellow, count: BONUS_AFTER.length};
+const BONUS_CARD = 1.5 * FPS;
 type Level = (typeof LEVELS)[number];
-const TOTAL = LEVELS.reduce((t, l) => t + l.count, 0);
+const MOVIES = LEVELS.reduce((t, l) => t + l.count, 0);
+const TOTAL = MOVIES + BONUS_AFTER.length;
 /** Levels whose three clues flip over one at a time across the question, instead of nearly all at once. */
 const PROGRESSIVE_REVEAL = new Set(['Hard']);
 const REVEAL = 3 * FPS;
@@ -27,7 +31,7 @@ const SCORE = 3 * FPS;
 const TEASER_SET = 31;
 /** Seconds after the start of a Hard question at which clues A, B and C flip over. */
 const HARD_CLUES = [0, 3, 6];
-export const DURATION = FIRST_CARD - CARD + TEASER + HOOK + OUTRO + (LEVELS.length - 1) * SCORE + LEVELS.reduce((t, l) => t + CARD + l.count * (l.sec * FPS + REVEAL), 0);
+export const DURATION = FIRST_CARD - CARD + TEASER + HOOK + OUTRO + (LEVELS.length - 1) * SCORE + LEVELS.reduce((t, l) => t + CARD + l.count * (l.sec * FPS + REVEAL), 0) + BONUS_AFTER.length * (BONUS_CARD + BONUS_LEVEL.sec * FPS + REVEAL);
 const pad = (n: number) => String(n).padStart(2, '0');
 const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
@@ -124,13 +128,14 @@ const Answer: React.FC<{title: string; at: number}> = ({title, at}) => {
   );
 };
 
-const Question: React.FC<{n: number; level: Level}> = ({n, level}) => {
+/** n is the position in the video; item is the movie number, or the bonus game index. */
+const Question: React.FC<{n: number; item: number; level: Level}> = ({n, item, level}) => {
   const frame = useCurrentFrame();
   const timer = level.sec * FPS;
-  const id = pad(n);
+  const id = pad(item);
   const punch = useSpring(timer, 11);
-  const voice = findFile(`voiceover/q${id}`);
-  const bonus = level.name === 'Bonus' ? n - (TOTAL - level.count) - 1 : -1;
+  const bonus = level.name === 'Bonus' ? item : -1;
+  const voice = bonus >= 0 ? null : findFile(`voiceover/q${id}`);
   return (
     <AbsoluteFill>
       <Header n={n} level={level} />
@@ -139,7 +144,7 @@ const Question: React.FC<{n: number; level: Level}> = ({n, level}) => {
           <ClueImage key={i} id={id} index={i} at={PROGRESSIVE_REVEAL.has(level.name) ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} />
         ))}
         <Confetti at={timer} x={1280} y={1180} />
-        {frame < timer ? <Ring timer={timer} /> : <Answer title={bonus >= 0 ? BONUS[bonus].answer : movies[n - 1]} at={timer} />}
+        {frame < timer ? <Ring timer={timer} /> : <Answer title={bonus >= 0 ? BONUS[bonus].answer : movies[item - 1]} at={timer} />}
       </AbsoluteFill>
       {[3, 2, 1].map((s) => <Sequence key={s} from={timer - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>)}
       <Sequence from={timer}><Sfx name="chime-success-1" volume={0.5} /></Sequence>
@@ -157,7 +162,7 @@ const Teaser: React.FC = () => {
       <div style={{position: 'absolute', top: 90, width: '100%', textAlign: 'center', fontFamily: DISPLAY, fontSize: 132, transform: `scale(${0.92 + 0.08 * title})`}}>Can you name this movie?</div>
       {[0, 1, 2].map((i) => <ClueImage key={i} id={pad(TEASER_SET)} index={i} at={-FPS} delay={-FPS} zoomEnd={TEASER} />)}
       <div style={{position: 'absolute', top: 1110, width: '100%', ...center}}>
-        <div style={{background: C.blue, color: 'white', fontFamily: DISPLAY, fontSize: 84, padding: '36px 84px', borderRadius: 100, boxShadow: SHADOW, transform: `scale(${bubble})`}}>{`The answer is at question ${TEASER_SET}`}</div>
+        <div style={{background: C.blue, color: 'white', fontFamily: DISPLAY, fontSize: 84, padding: '36px 84px', borderRadius: 100, boxShadow: SHADOW, transform: `scale(${bubble})`}}>{`The answer is at question ${TEASER_SET + BONUS_AFTER.filter((b) => b < TEASER_SET).length}`}</div>
       </div>
       <Sequence from={0} durationInFrames={FPS}><Sfx name="pop-1" /></Sequence>
       <Sequence from={75} durationInFrames={FPS}><Sfx name="pop-3" /></Sequence>
@@ -184,7 +189,7 @@ const Title: React.FC = () => {
       <AbsoluteFill style={{...center, flexDirection: 'column', gap: 80, fontFamily: DISPLAY}}>
         <div style={{fontSize: 230, transform: `scale(${0.8 + 0.2 * a})`}}>Guess the Movie</div>
         <div style={{display: 'flex', gap: 48, opacity: Math.min(1, b), transform: `translateY(${(1 - b) * 80}px)`}}>
-          {LEVELS.map((l) => (
+          {[...LEVELS, BONUS_LEVEL].map((l) => (
             <div key={l.name} style={{...GLASS, borderRadius: 70, padding: '28px 70px', fontSize: 72, color: l.tint}}>{l.name}</div>
           ))}
         </div>
@@ -242,7 +247,9 @@ export const MovieQuiz: React.FC = () => {
   };
   add('teaser', TEASER, C.blue, <Teaser />);
   add('hook', HOOK, C.blue, <Title />);
-  let done = 0;
+  let movie = 0;
+  let n = 0;
+  let bonus = 0;
   LEVELS.forEach((level, r) => {
     add(level.name, r === 0 ? FIRST_CARD : CARD, level.tint, (
       <>
@@ -252,12 +259,23 @@ export const MovieQuiz: React.FC = () => {
       </>
     ));
     for (let i = 0; i < level.count; i++) {
-      const n = done + i + 1;
-      add(`q${n}`, level.sec * FPS + REVEAL, level.tint, <Question n={n} level={level} />);
+      movie++;
+      n++;
+      add(`q${n}`, level.sec * FPS + REVEAL, level.tint, <Question n={n} item={movie} level={level} />);
+      if (BONUS_AFTER.includes(movie)) {
+        add(`bonus-card${bonus}`, BONUS_CARD, BONUS_LEVEL.tint, (
+          <>
+            <Card art={<Badge text="★" color={BONUS_LEVEL.tint} />} title="Bonus game!" sub={BONUS[bonus].name} />
+            <Sfx name="impact-soft-1" volume={0.45} />
+          </>
+        ));
+        n++;
+        add(`q${n}`, BONUS_LEVEL.sec * FPS + REVEAL, BONUS_LEVEL.tint, <Question n={n} item={bonus} level={BONUS_LEVEL} />);
+        bonus++;
+      }
     }
-    done += level.count;
     if (r < LEVELS.length - 1) {
-      add(`score${done}`, SCORE, C.blue, <><Card art={<Badge text={`${done}`} color={C.blue} />} title={`How many out of ${done}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /></>);
+      add(`score${n}`, SCORE, C.blue, <><Card art={<Badge text={`${n}`} color={C.blue} />} title={`How many out of ${n}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /></>);
     }
   });
   add('outro', OUTRO, C.purple, (
