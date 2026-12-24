@@ -1,0 +1,10 @@
+{
+  "type": "who-searched",
+  "description": "Bonus search round: match a funny or surprising search query to who searched it.",
+  "phases": [
+    {"id": "intro", "sec": 1.5, "voiced": true},
+    {"id": "play", "sec": 6.5, "timer": true},
+    {"id": "reveal", "sec": 3.0, "voiced": true}
+  ],
+  "dataKeys": ["query", "answer"]
+}

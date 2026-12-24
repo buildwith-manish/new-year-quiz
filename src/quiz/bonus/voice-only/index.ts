@@ -1,0 +1,1 @@
+export {VoiceOnlyBonus} from './VoiceOnlyBonus';

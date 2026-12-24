@@ -1,0 +1,21 @@
+{
+  "name": "reveal",
+  "variant": "base",
+  "description": "Shape and picture reveal format supporting shape, pixel, and crop modes for geographic silhouettes or any image.",
+  "timings": {
+    "introSec": 1.6,
+    "readSec": 1.0,
+    "timerSec": 7.0,
+    "revealSec": 3.2,
+    "dykSec": 2.5
+  },
+  "segments": {
+    "hook": true,
+    "rules": true,
+    "levelCards": true,
+    "firstLevelCard": true,
+    "scoreCards": true,
+    "scoreboard": true,
+    "outro": true
+  }
+}

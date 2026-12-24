@@ -1,0 +1,25 @@
+{
+  "type": "opposite-day",
+  "description": "Rules flip: you WANT to say the hidden answer!",
+  "phases": [
+    {
+      "id": "intro",
+      "sec": 1.4,
+      "voiced": true
+    },
+    {
+      "id": "play",
+      "sec": 5.5,
+      "timer": true
+    },
+    {
+      "id": "reveal",
+      "sec": 2.8,
+      "voiced": true
+    }
+  ],
+  "dataKeys": [
+    "prompt",
+    "answer"
+  ]
+}

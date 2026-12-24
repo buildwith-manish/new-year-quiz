@@ -1,0 +1,26 @@
+{
+  "type": "clean-up",
+  "description": "Sort or match jumbled items into their right spots.",
+  "phases": [
+    {
+      "id": "intro",
+      "sec": 1.4,
+      "voiced": true
+    },
+    {
+      "id": "play",
+      "sec": 7,
+      "timer": true
+    },
+    {
+      "id": "reveal",
+      "sec": 2.8,
+      "voiced": true
+    }
+  ],
+  "dataKeys": [
+    "prompt",
+    "items",
+    "answer"
+  ]
+}

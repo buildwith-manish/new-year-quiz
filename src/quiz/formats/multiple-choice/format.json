@@ -1,0 +1,24 @@
+{
+  "name": "multiple-choice",
+  "variant": "base",
+  "description": "Pick-the-answer format: the question sits in an iOS app look (Messages, Maps, Photos, Safari, Control Center), the options are answer chips and a countdown runs beside them.",
+  "timings": {
+    "introSec": 1.4,
+    "readSec": 1.2,
+    "timerSec": 8.0,
+    "revealSec": 3.0,
+    "dykSec": 2.5
+  },
+  "segments": {
+    "hook": true,
+    "rules": true,
+    "levelCards": true,
+    "firstLevelCard": true,
+    "scoreCards": true,
+    "scoreboard": true,
+    "outro": true
+  },
+  "parts": {
+    "by": "level"
+  }
+}

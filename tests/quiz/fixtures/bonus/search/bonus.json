@@ -1,0 +1,12 @@
+{
+  "type": "search",
+  "description": "Three searches typed one by one, four chips, a clock, the reveal (search-history bonus-engine).",
+  "phases": [
+    {"id": "intro", "sec": 2, "voiced": true},
+    {"id": "searches", "sec": 4},
+    {"id": "play", "sec": 8, "timer": true},
+    {"id": "reveal", "sec": 3, "voiced": true},
+    {"id": "result", "sec": 3}
+  ],
+  "dataKeys": ["searches", "options", "answer"]
+}

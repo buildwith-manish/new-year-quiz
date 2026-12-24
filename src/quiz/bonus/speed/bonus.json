@@ -1,0 +1,25 @@
+{
+  "type": "speed",
+  "description": "Rapid-fire prompt with a short countdown.",
+  "phases": [
+    {
+      "id": "intro",
+      "sec": 1.4,
+      "voiced": true
+    },
+    {
+      "id": "play",
+      "sec": 4,
+      "timer": true
+    },
+    {
+      "id": "reveal",
+      "sec": 2.8,
+      "voiced": true
+    }
+  ],
+  "dataKeys": [
+    "prompt",
+    "answer"
+  ]
+}

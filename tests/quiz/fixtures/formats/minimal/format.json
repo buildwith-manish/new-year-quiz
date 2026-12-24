@@ -1,0 +1,6 @@
+{
+  "name": "minimal",
+  "variant": "base",
+  "segments": {"hook": false, "rules": false, "scoreCards": false, "scoreboard": false, "outro": false},
+  "parts": {"maxSec": 30}
+}

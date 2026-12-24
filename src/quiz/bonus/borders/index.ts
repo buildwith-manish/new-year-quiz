@@ -1,0 +1,1 @@
+export {BordersBonus} from './BordersBonus';

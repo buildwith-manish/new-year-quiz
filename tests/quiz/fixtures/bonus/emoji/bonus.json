@@ -1,0 +1,8 @@
+{
+  "type": "emoji",
+  "phases": [
+    {"id": "intro", "sec": 1.5, "voiced": true, "minSec": 1},
+    {"id": "play", "sec": 6, "timer": true},
+    {"id": "reveal", "sec": 2.5, "voiced": true}
+  ]
+}

@@ -1,0 +1,1 @@
+export {SpotlightBonus} from './SpotlightBonus';

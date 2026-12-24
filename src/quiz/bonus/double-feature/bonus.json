@@ -1,0 +1,26 @@
+{
+  "type": "double-feature",
+  "description": "Answer two paired clues back to back for double points.",
+  "phases": [
+    {
+      "id": "intro",
+      "sec": 1.4,
+      "voiced": true
+    },
+    {
+      "id": "play",
+      "sec": 8,
+      "timer": true
+    },
+    {
+      "id": "reveal",
+      "sec": 2.8,
+      "voiced": true
+    }
+  ],
+  "dataKeys": [
+    "first",
+    "second",
+    "answers"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "type": "finale",
+  "description": "High-stakes final bonus challenge.",
+  "phases": [
+    {
+      "id": "intro",
+      "sec": 1.4,
+      "voiced": true
+    },
+    {
+      "id": "play",
+      "sec": 8,
+      "timer": true
+    },
+    {
+      "id": "reveal",
+      "sec": 2.8,
+      "voiced": true
+    }
+  ],
+  "dataKeys": [
+    "prompt",
+    "answer"
+  ]
+}

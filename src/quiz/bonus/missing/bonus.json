@@ -1,0 +1,10 @@
+{
+  "type": "missing",
+  "description": "Spot the missing item from a set (e.g. missing state on a map or missing entry in a list).",
+  "phases": [
+    {"id": "intro", "sec": 1.5, "voiced": true},
+    {"id": "play", "sec": 7.0, "timer": true},
+    {"id": "reveal", "sec": 3.0, "voiced": true}
+  ],
+  "dataKeys": ["prompt", "items", "missing"]
+}

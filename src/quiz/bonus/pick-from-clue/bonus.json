@@ -1,0 +1,10 @@
+{
+  "type": "pick-from-clue",
+  "description": "Pick the matching item from a short clue (e.g. capital, nickname, or fact).",
+  "phases": [
+    {"id": "intro", "sec": 1.5, "voiced": true},
+    {"id": "play", "sec": 6.0, "timer": true},
+    {"id": "reveal", "sec": 3.0, "voiced": true}
+  ],
+  "dataKeys": ["clue", "options", "answer"]
+}

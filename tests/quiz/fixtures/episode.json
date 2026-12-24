@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "format": "classic",
+  "title": "Test Quiz",
+  "subtitle": "Fixture episode",
+  "season": {"id": "s1", "name": "Season One", "number": 1, "episode": 1},
+  "levels": [
+    {"id": "easy", "name": "Easy"},
+    {"id": "medium", "name": "Medium", "timerSec": 4},
+    {"id": "hard", "name": "Hard", "timerSec": 3, "accent": "#FF453A"}
+  ],
+  "questions": [
+    {"id": "q1", "level": "easy", "prompt": "Question one?", "options": ["A", "B", "C", "D"], "answer": 2},
+    {"id": "q2", "level": "easy", "prompt": "Question two?", "options": ["A", "B", "C", "D"], "answer": "D", "didYouKnow": "A fact."},
+    {"id": "q3", "level": "medium", "prompt": "Question three?", "options": ["Yes", "No"], "answer": 0, "timerSec": 7},
+    {"id": "q4", "level": "medium", "prompt": "Type it", "answer": "Word"},
+    {"id": "q5", "level": "hard", "prompt": "Question five?", "options": ["A", "B", "C"], "answer": 1}
+  ],
+  "bonus": [
+    {"id": "b1", "type": "search", "afterQuestion": "q2", "title": "Bonus", "data": {"searches": ["a", "b", "c"], "options": ["w", "x", "y", "z"], "answer": 1}}
+  ]
+}
