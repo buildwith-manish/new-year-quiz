@@ -1,11 +1,11 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import movies from '../../episodes/movies.json';
-import {Background, Bursts, Confetti, FONT, FPS, GOLD, GoldWipe, NAVY, RED, RoundFireworks, Sfx, Shine, Title, WIPE, WIPE_COVER, YearFlip, findFile} from './theme';
+import {C, CLAMP, Confetti, DISPLAY, FPS, PUSH, SHADOW, Screen, Sfx, Shine, findFile, useSpring} from './theme';
 
-const LEVELS = [{name: 'Easy', sec: 6}, {name: 'Medium', sec: 7}, {name: 'Hard', sec: 10}];
+const LEVELS = [{name: 'Easy', sec: 6, tint: C.green}, {name: 'Medium', sec: 7, tint: C.orange}, {name: 'Hard', sec: 10, tint: C.red}];
+type Level = (typeof LEVELS)[number];
 const REVEAL = 3 * FPS;
-const FLIP = 2 * FPS;
 const HOOK = 5 * FPS;
 const CARD = 3 * FPS;
 const OUTRO = 10 * FPS;
@@ -15,31 +15,55 @@ const SCORE = 3 * FPS;
 const TEASER_SET = 31;
 /** Seconds after the start of a Hard question at which clues A, B and C flip over. */
 const HARD_CLUES = [0, 3, 6];
-export const DURATION = TEASER + FLIP + HOOK + OUTRO + 2 * SCORE + LEVELS.reduce((t, l) => t + CARD + 15 * (l.sec * FPS + REVEAL), 0);
-
+export const DURATION = TEASER + HOOK + OUTRO + 2 * SCORE + LEVELS.reduce((t, l) => t + CARD + 15 * (l.sec * FPS + REVEAL), 0);
 const pad = (n: number) => String(n).padStart(2, '0');
+const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
-/** One clue: a face-down card that flips over in 3D at `at`, then zooms slowly until `zoomEnd`. */
-const ClueCard: React.FC<{id: string; index: number; at: number; zoomEnd: number; shineAt?: number}> = ({id, index, at, zoomEnd, shineAt}) => {
+/** A white tile that springs up, then flips from a locked back to the picture. */
+const ClueCard: React.FC<{id: string; index: number; at: number; zoomEnd: number; shineAt: number}> = ({id, index, at, zoomEnd, shineAt}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const rise = useSpring(8 + index * 6, 14);
+  const turn = useSpring(at, 15, 120);
   const letter = 'ABC'[index];
   const file = findFile(`movie/${id}${letter}`);
-  const turn = spring({frame: frame - at, fps, config: {damping: 14, mass: 0.7}});
-  const zoom = interpolate(frame, [at, zoomEnd], [1, 1.12], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const face: React.CSSProperties = {position: 'absolute', inset: 0, borderRadius: 56, overflow: 'hidden', border: `8px solid ${GOLD}`,
-    backfaceVisibility: 'hidden', background: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center'};
+  const zoom = interpolate(frame, [at, zoomEnd], [1, 1.12], CLAMP);
+  const face: React.CSSProperties = {position: 'absolute', inset: 0, borderRadius: 120, overflow: 'hidden', backfaceVisibility: 'hidden', ...center};
   return (
-    <div style={{position: 'absolute', top: 290, left: 140 + index * 770, width: 740, height: 740, transformStyle: 'preserve-3d',
-      transform: `perspective(2400px) rotateY(${(1 - turn) * 180}deg)`}}>
-      <div style={{...face, transform: 'rotateY(180deg)', background: 'linear-gradient(145deg, #26307a, #0b0e2a)', fontSize: 280, color: GOLD}}>?</div>
-      <div style={{...face, fontSize: 70, boxShadow: `0 0 70px ${GOLD}55`}}>
-        <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${zoom})`}}>
-          {file ? <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /> : `${id}${letter}.png`}
+    <div style={{position: 'absolute', top: 300, left: 140 + index * 770, width: 740, height: 740, opacity: Math.min(1, rise),
+      transform: `translateY(${(1 - rise) * 160}px) scale(${0.85 + 0.15 * rise})`}}>
+      <div style={{width: '100%', height: '100%', position: 'relative', borderRadius: 120, boxShadow: SHADOW, transformStyle: 'preserve-3d',
+        transform: `perspective(2400px) rotateY(${(1 - turn) * 180}deg)`}}>
+        <div style={{...face, transform: 'rotateY(180deg)', background: 'linear-gradient(160deg, #FFFFFF, #DCDCE6)', flexDirection: 'column', gap: 30, color: C.grey}}>
+          <svg width={160} height={190} viewBox="0 0 160 190">
+            <path d="M40 85V55a40 40 0 0 1 80 0v30" fill="none" stroke={C.grey} strokeWidth={20} />
+            <rect x={15} y={80} width={130} height={105} rx={28} fill={C.grey} />
+          </svg>
+          <div style={{fontSize: 68}}>{`Clue ${index + 1}`}</div>
         </div>
-        {shineAt === undefined ? null : <Shine at={shineAt + index * 6} />}
+        <div style={{...face, background: 'white'}}>
+          <div style={{position: 'absolute', inset: 16, borderRadius: 104, overflow: 'hidden', background: '#E9E9EF'}}>
+            <div style={{width: '100%', height: '100%', ...center, fontSize: 70, color: C.grey, transform: `scale(${zoom})`}}>
+              {file ? <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /> : `${id}${letter}.png`}
+            </div>
+          </div>
+          <Shine at={shineAt + index * 6} />
+        </div>
       </div>
       <Sequence from={at} durationInFrames={FPS}><Sfx name={`pop-${index + 1}`} volume={0.45} /></Sequence>
+    </div>
+  );
+};
+
+/** Black pill at the top. It stretches open when the answer lands. */
+const Island: React.FC<{n: number; level: Level; openAt: number}> = ({n, level, openAt}) => {
+  const open = useSpring(openAt, 13);
+  const width = 940 + 260 * open;
+  return (
+    <div style={{position: 'absolute', top: 80, left: (2560 - width) / 2, width, height: 140, borderRadius: 70, background: 'black', color: 'white',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 60px', boxSizing: 'border-box', fontSize: 52, whiteSpace: 'nowrap'}}>
+      <span style={{color: level.tint}}>{level.name}</span>
+      <span>Guess the Movie</span>
+      <span style={{color: '#AEAEB2'}}>{`${n} of 45`}</span>
     </div>
   );
 };
@@ -48,53 +72,57 @@ const Ring: React.FC<{timer: number}> = ({timer}) => {
   const frame = useCurrentFrame();
   const left = Math.max(0, timer - frame);
   const urgent = left <= 3 * FPS;
-  const color = urgent ? RED : GOLD;
-  // One beat per second: a quick swell that settles again.
+  const color = urgent ? C.red : C.blue;
   const beat = urgent ? Math.exp(-((frame - timer + 3 * FPS) % FPS) / 14) : 0;
   const c = 2 * Math.PI * 100;
   return (
-    <div style={{position: 'absolute', left: 1160, top: 1100, width: 240, height: 240, transform: `scale(${1 + 0.14 * beat})`}}>
-      <svg width={240} height={240} viewBox="0 0 240 240" style={{overflow: 'visible', filter: `drop-shadow(0 0 ${18 + 30 * beat}px ${color})`}}>
-        <circle cx={120} cy={120} r={100} fill={NAVY} stroke="rgba(255,255,255,0.15)" strokeWidth={22} />
-        <circle cx={120} cy={120} r={100} fill="none" stroke={color} strokeWidth={22} strokeLinecap="round"
+    <div style={{position: 'absolute', left: 1160, top: 1100, width: 240, height: 240, borderRadius: 120, boxShadow: SHADOW, transform: `scale(${1 + 0.14 * beat})`}}>
+      <svg width={240} height={240} viewBox="0 0 240 240">
+        <circle cx={120} cy={120} r={120} fill="white" />
+        <circle cx={120} cy={120} r={100} fill="none" stroke={`${color}26`} strokeWidth={24} />
+        <circle cx={120} cy={120} r={100} fill="none" stroke={color} strokeWidth={24} strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - left / timer)} transform="rotate(-90 120 120)" />
       </svg>
-      <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 104, color: urgent ? RED : 'white'}}>
-        {Math.ceil(left / FPS)}
+      <div style={{position: 'absolute', inset: 0, ...center, fontFamily: DISPLAY, fontSize: 108, color: urgent ? C.red : C.ink}}>{Math.ceil(left / FPS)}</div>
+    </div>
+  );
+};
+
+/** The answer arrives like a notification: it springs up with a green check. */
+const Answer: React.FC<{title: string; at: number}> = ({title, at}) => {
+  const s = useSpring(at, 13);
+  const check = useSpring(at + 14, 10);
+  return (
+    <div style={{position: 'absolute', top: 1115, width: '100%', ...center}}>
+      <div style={{position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 44, background: 'white', borderRadius: 100,
+        padding: '30px 80px 30px 40px', boxShadow: SHADOW, whiteSpace: 'nowrap', fontFamily: DISPLAY, fontSize: title.length > 30 ? 76 : 100,
+        opacity: Math.min(1, s), transform: `translateY(${(1 - s) * 220}px) scale(${0.7 + 0.3 * s})`}}>
+        <svg width={140} height={140} viewBox="0 0 140 140" style={{transform: `scale(${check})`}}>
+          <circle cx={70} cy={70} r={70} fill={C.green} />
+          <path d="M38 72l22 22 43-46" fill="none" stroke="white" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        {title}
+        <Shine at={at + 18} />
       </div>
     </div>
   );
 };
 
-const Question: React.FC<{n: number; sec: number; hard: boolean}> = ({n, sec, hard}) => {
+const Question: React.FC<{n: number; level: Level}> = ({n, level}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const timer = sec * FPS;
+  const timer = level.sec * FPS;
   const id = pad(n);
-  const answer = spring({frame: frame - timer, fps, config: {damping: 12}});
-  const punch = spring({frame: frame - timer, fps, config: {damping: 11, mass: 0.6}});
+  const punch = useSpring(timer, 11);
   const voice = findFile(`voiceover/q${id}`);
   return (
-    <AbsoluteFill style={{fontFamily: FONT, color: 'white', fontWeight: 700}}>
-      <div style={{position: 'absolute', top: 100, width: '100%', textAlign: 'center', fontSize: 90}}>Guess the Movie</div>
-      <div style={{position: 'absolute', top: 120, left: 140, fontSize: 56, opacity: 0.8}}>{`${n} / 45`}</div>
-      <div style={{position: 'absolute', top: 122, right: 140, fontSize: 52, color: GOLD}}>NEW YEAR 2027</div>
-      <AbsoluteFill style={{transform: `scale(${1 + 0.035 * punch})`}}>
+    <AbsoluteFill>
+      <Island n={n} level={level} openAt={timer} />
+      <AbsoluteFill style={{transform: `scale(${1 + 0.03 * punch})`}}>
         {[0, 1, 2].map((i) => (
-          <ClueCard key={i} id={id} index={i} at={hard ? HARD_CLUES[i] * FPS : i * 18} zoomEnd={timer} shineAt={timer} />
+          <ClueCard key={i} id={id} index={i} at={level.name === 'Hard' ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} shineAt={timer} />
         ))}
         <Confetti at={timer} x={1280} y={1180} />
-        {frame < timer ? (
-          <Ring timer={timer} />
-        ) : (
-          <div style={{position: 'absolute', top: 1125, width: '100%', display: 'flex', justifyContent: 'center'}}>
-            <div style={{position: 'relative', overflow: 'hidden', whiteSpace: 'nowrap', fontSize: movies[n - 1].length > 30 ? 76 : 100, lineHeight: '130px',
-              background: GOLD, color: '#111', borderRadius: 100, padding: '20px 80px', transform: `scale(${answer})`, boxShadow: `0 0 80px ${GOLD}88`}}>
-              {movies[n - 1]}
-              <Shine at={timer + 18} />
-            </div>
-          </div>
-        )}
+        {frame < timer ? <Ring timer={timer} /> : <Answer title={movies[n - 1]} at={timer} />}
       </AbsoluteFill>
       {[3, 2, 1].map((s) => <Sequence key={s} from={timer - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>)}
       <Sequence from={timer}><Sfx name="chime-success-1" volume={0.5} /></Sequence>
@@ -103,59 +131,89 @@ const Question: React.FC<{n: number; sec: number; hard: boolean}> = ({n, sec, ha
   );
 };
 
-/** Cold open: one clue set and a challenge, no answer. */
+/** Cold open: one clue set and a message bubble, no answer. */
 const Teaser: React.FC = () => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const s = spring({frame: frame - 45, fps, config: {damping: 12}});
+  const s = useSpring(50, 12);
   return (
-    <AbsoluteFill style={{fontFamily: FONT, color: 'white', fontWeight: 700}}>
-      {[0, 1, 2].map((i) => <ClueCard key={i} id={pad(TEASER_SET)} index={i} at={i * 12} zoomEnd={TEASER} shineAt={90} />)}
-      <div style={{position: 'absolute', top: 1110, width: '100%', textAlign: 'center', fontSize: 130, color: GOLD,
-        textShadow: `0 0 50px ${GOLD}88`, opacity: s, transform: `scale(${0.8 + 0.2 * s})`}}>Can you guess it?</div>
+    <AbsoluteFill>
+      {[0, 1, 2].map((i) => <ClueCard key={i} id={pad(TEASER_SET)} index={i} at={14 + i * 12} zoomEnd={TEASER} shineAt={100} />)}
+      <div style={{position: 'absolute', top: 1105, right: 140, background: C.blue, color: 'white', fontFamily: DISPLAY, fontSize: 108,
+        padding: '40px 90px', borderRadius: '100px 100px 24px 100px', transformOrigin: 'bottom right', transform: `scale(${s})`}}>Can you guess it?</div>
     </AbsoluteFill>
   );
 };
 
+/** App-icon style tile with a clapperboard. */
+const Icon: React.FC<{size: number}> = ({size}) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" style={{borderRadius: size * 0.23, boxShadow: SHADOW}}>
+    <rect width={100} height={100} fill={C.blue} />
+    <rect x={22} y={43} width={56} height={34} rx={6} fill="white" />
+    <g transform="rotate(-12 22 40)">
+      <rect x={22} y={27} width={56} height={13} rx={3} fill="white" />
+      {[30, 46, 62].map((x) => <path key={x} d={`M${x} 27h8l-6 13h-8z`} fill={C.ink} />)}
+    </g>
+  </svg>
+);
+
+/** Centered title screen whose parts spring in one after another. */
+const Card: React.FC<{art: React.ReactNode; title: string; sub: string}> = ({art, title, sub}) => {
+  const a = useSpring(10, 12);
+  const b = useSpring(20);
+  const c = useSpring(30);
+  const rise = (s: number): React.CSSProperties => ({opacity: Math.min(1, s), transform: `translateY(${(1 - s) * 90}px)`});
+  return (
+    <AbsoluteFill style={{...center, flexDirection: 'column', textAlign: 'center', fontFamily: DISPLAY}}>
+      <div style={{transform: `scale(${a})`}}>{art}</div>
+      <div style={{fontSize: 168, margin: '70px 160px 30px', ...rise(b)}}>{title}</div>
+      <div style={{fontSize: 68, fontWeight: 600, color: C.grey, ...rise(c)}}>{sub}</div>
+    </AbsoluteFill>
+  );
+};
+
+const Badge: React.FC<{text: string; color: string}> = ({text, color}) => (
+  <div style={{width: 320, height: 320, borderRadius: 90, background: color, color: 'white', fontSize: 160, boxShadow: SHADOW, ...center}}>{text}</div>
+);
+
 export const MovieQuiz: React.FC = () => {
   let at = 0;
   const parts: React.ReactNode[] = [];
-  const wipes: number[] = [];
-  const add = (key: string, length: number, node: React.ReactNode) => {
-    parts.push(<Sequence key={key} from={at} durationInFrames={length}>{node}</Sequence>);
+  const add = (key: string, length: number, tint: string, node: React.ReactNode) => {
+    // Each screen stays for PUSH extra frames underneath the one sliding over it.
+    parts.push(
+      <Sequence key={key} from={at} durationInFrames={length + PUSH}>
+        <Screen length={length} tint={tint} first={at === 0}>
+          {node}
+          {at === 0 ? null : <Sfx name="swipe-1" volume={0.3} />}
+        </Screen>
+      </Sequence>,
+    );
     at += length;
   };
-  add('teaser', TEASER, <Teaser />);
-  add('flip', FLIP, <YearFlip />);
-  add('hook', HOOK, <><Title top="New Year Edition" main="Guess the Movie" bottom="3 pictures. 45 movies. How many can you get?" /><Sfx name="impact-soft-1" /></>);
+  add('teaser', TEASER, C.blue, <Teaser />);
+  add('hook', HOOK, C.blue, <Card art={<Icon size={360} />} title="Guess the Movie" sub="3 pictures. 45 movies. How many can you get?" />);
   LEVELS.forEach((level, r) => {
-    add(level.name, CARD, <>{r > 0 ? <RoundFireworks /> : null}<Title top={`Round ${r + 1}`} main={level.name} bottom={`${level.sec} seconds each`} /><Sfx name="impact-soft-1" /></>);
+    add(level.name, CARD, level.tint, (
+      <>
+        <Confetti at={24} x={1280} y={420} />
+        <Card art={<Badge text={`${r + 1}`} color={level.tint} />} title={`${level.name} round`} sub={`${level.sec} seconds each`} />
+        <Sfx name="impact-soft-1" volume={0.45} />
+      </>
+    ));
     for (let i = 0; i < 15; i++) {
       const n = r * 15 + i + 1;
-      // Gold wipe into every question except the first of a round, which follows the round card.
-      if (i > 0) wipes.push(at);
-      add(`q${n}`, level.sec * FPS + REVEAL, <Question n={n} sec={level.sec} hard={level.name === 'Hard'} />);
+      add(`q${n}`, level.sec * FPS + REVEAL, level.tint, <Question n={n} level={level} />);
     }
     if (r < 2) {
       const done = (r + 1) * 15;
-      wipes.push(at);
-      add(`score${done}`, SCORE, <><Title top="Score check" main={`How many out of ${done}?`} bottom="Keep counting!" /><Sfx name="brand-chime-2" /></>);
+      add(`score${done}`, SCORE, C.blue, <><Card art={<Badge text={`${done}`} color={C.blue} />} title={`How many out of ${done}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /></>);
     }
   });
-  wipes.push(at);
-  add('outro', OUTRO, (
+  add('outro', OUTRO, C.purple, (
     <>
-      <Bursts count={40} every={13} radius={560} seed="finale" />
-      <Title top="What's your score?" main="Happy New Year 2027!" bottom="Comment it and subscribe" />
+      {[30, 150, 270, 390].map((f, i) => <Confetti key={f} at={f} x={i % 2 ? 2000 : 560} y={1250} />)}
+      <Card art={<Icon size={320} />} title="What's your score?" sub="Comment it and subscribe" />
       <Sfx name="brand-chime-1" />
-      {[60, 150, 240, 330, 420].map((f, i) => <Sequence key={f} from={f}><Sfx name={`impact-soft-${(i % 3) + 1}`} volume={0.4} /></Sequence>)}
     </>
   ));
-  return (
-    <AbsoluteFill>
-      <Background />
-      {parts}
-      {wipes.map((cut) => <Sequence key={`wipe${cut}`} from={cut - WIPE_COVER} durationInFrames={WIPE}><GoldWipe /></Sequence>)}
-    </AbsoluteFill>
-  );
+  return <AbsoluteFill style={{background: '#F2F2F7'}}>{parts}</AbsoluteFill>;
 };
