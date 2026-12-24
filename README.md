@@ -1,6 +1,6 @@
 # new-year-quiz
 
-Would You Rather? New Year 2027 Party Edition (45 questions), built on ios-quiz-kit.
+Would You Rather? Party Pack 2 (45 new questions). Branch: would-you-rather-2.
 
 ## Steps
 1. Generate the images from the files in `prompts/` and save them as `public/newyear/01A.png` ... `45B.png`.

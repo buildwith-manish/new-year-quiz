@@ -117,12 +117,12 @@ export const NewYearVideo: React.FC = () => {
     parts.push(<Sequence key={key} from={at} durationInFrames={length}>{node}</Sequence>);
     at += length;
   };
-  add('hook', HOOK, <><Title top="Play with your family!" main={episode.title} bottom={episode.subtitle} /><Sfx name="brand-chime-1" /></>);
+  add('hook', HOOK, <><Title top="Play with your friends!" main={episode.title} bottom={episode.subtitle} /><Sfx name="brand-chime-1" /></>);
   episode.rounds.forEach((round, r) => {
     add(`round${r}`, CARD, <><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" /><Sfx name="impact-soft-1" /></>);
     episode.questions.slice(r * ROUND_SIZE, (r + 1) * ROUND_SIZE).forEach((q) => add(`q${q.n}`, QUESTION, <Question n={q.n} a={q.a} b={q.b} />));
   });
-  add('outro', OUTRO, <><Title top="Which choice was hardest?" main="Happy New Year 2027!" bottom="Comment your pick and subscribe" /><Sfx name="brand-chime-1" /></>);
+  add('outro', OUTRO, <><Title top="Which choice was hardest?" main="Thanks for playing!" bottom="Comment your pick and subscribe" /><Sfx name="brand-chime-1" /></>);
   return (
     <AbsoluteFill>
       <Background />
@@ -135,9 +135,9 @@ export const NewYearThumbnail: React.FC = () => (
   <AbsoluteFill>
     <Background />
     <div style={{transform: 'scale(1)', width: '100%', height: '100%'}}>
-      <Option n={16} side="A" label="$50,000" />
-      <Option n={16} side="B" label="FREE TRIPS" />
+      <Option n={40} side="A" label="PANDA" />
+      <Option n={40} side="B" label="PENGUIN" />
     </div>
-    <div style={{position: 'absolute', top: 40, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 130, color: '#FFD60A'}}>PICK FOR 2027!</div>
+    <div style={{position: 'absolute', top: 40, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 130, color: '#FFD60A'}}>PICK ONE!</div>
   </AbsoluteFill>
 );
