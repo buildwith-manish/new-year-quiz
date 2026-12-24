@@ -56,9 +56,12 @@ const Header: React.FC<{n: number; level: Level}> = ({n, level}) => {
   const fill = useSpring(10, 18);
   return (
     <>
-      <div style={{position: 'absolute', top: 100, left: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52}}>{`${n} of 45`}</div>
+      <div style={{position: 'absolute', top: 100, left: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52, display: 'flex', alignItems: 'center', gap: 32}}>
+        <span style={{color: level.tint}}>{level.name}</span>
+        <span style={{width: 3, height: 48, background: 'rgba(255,255,255,0.22)'}} />
+        <span>{`${n} of 45`}</span>
+      </div>
       <div style={{position: 'absolute', top: 108, width: '100%', textAlign: 'center', fontFamily: DISPLAY, fontSize: 82}}>Guess the Movie</div>
-      <div style={{position: 'absolute', top: 100, right: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52, color: level.tint}}>{level.name}</div>
       <div style={{position: 'absolute', top: 236, left: 880, width: 800, height: 14, borderRadius: 7, background: 'rgba(255,255,255,0.14)'}}>
         <div style={{width: `${((n - 1 + fill) / 45) * 100}%`, height: '100%', borderRadius: 7, background: level.tint}} />
       </div>
