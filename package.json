@@ -5,17 +5,8 @@
   "description": "Quiz Matrix: Would You Rather, New Year 2027",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "still": "remotion still src/index.ts",
-    "thumb:guess-the-word": "remotion still src/index.ts GuessTheWord out/guess-the-word.png",
-    "thumb:christmas-movie": "remotion still src/index.ts ChristmasMovie out/christmas-movie.png",
-    "thumb:dont-say": "remotion still src/index.ts DontSay out/dont-say.png",
     "typecheck": "tsc --noEmit",
-    "test:unit": "vitest run --passWithNoTests",
-    "new:episode": "tsx scripts/new-episode.ts",
-    "check:all": "tsx scripts/checks/check_no_legacy_imports.ts && tsx scripts/checks/contrast_check.ts && tsx scripts/checks/watermark_check.ts",
-    "check:render": "tsx scripts/checks/render_smoke.ts",
-    "check:images": "node scripts/check_newyear_images.mjs",
-    "render": "remotion render src/index.ts NewYearWYR out/new-year.mp4 --scale=1.5"
+    "render": "remotion render src/index.ts NewYearWYR out/video.mp4 --scale=1.5"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.548",

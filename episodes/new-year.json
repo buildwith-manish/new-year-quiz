@@ -1,238 +1,238 @@
 {
   "title": "Would You Rather?",
-  "subtitle": "Party Pack 2",
+  "subtitle": "New Year 2027 Party Edition",
   "timerSec": 6,
   "pickSec": 2,
   "rounds": [
-    "Food and Fun",
-    "Superpowers",
-    "Dream Big"
+    "New Year's Eve Party",
+    "Your 2027 Wishes",
+    "Impossible Choices"
   ],
   "questions": [
     {
       "n": 1,
-      "a": "Burgers",
-      "b": "Tacos"
+      "a": "Outdoor Fireworks",
+      "b": "Cozy Couch"
     },
     {
       "n": 2,
-      "a": "Ice Cream",
-      "b": "Donuts"
+      "a": "Unlimited Pizza",
+      "b": "Unlimited Dessert"
     },
     {
       "n": 3,
-      "a": "Pancakes",
-      "b": "Waffles"
+      "a": "Dance Till 12",
+      "b": "Games Till 12"
     },
     {
       "n": 4,
-      "a": "Chocolate",
-      "b": "Candy"
+      "a": "Host the Party",
+      "b": "Be the Guest"
     },
     {
       "n": 5,
-      "a": "French Fries",
-      "b": "Onion Rings"
+      "a": "New York Party",
+      "b": "Beach Party"
     },
     {
       "n": 6,
-      "a": "Milkshake",
-      "b": "Smoothie"
+      "a": "Sparklers",
+      "b": "Confetti Cannons"
     },
     {
       "n": 7,
-      "a": "Breakfast for Dinner",
-      "b": "Dinner for Breakfast"
+      "a": "Fancy Outfit",
+      "b": "Comfy Pajamas"
     },
     {
       "n": 8,
-      "a": "Sweet Forever",
-      "b": "Salty Forever"
+      "a": "Hot Chocolate",
+      "b": "Sparkling Juice"
     },
     {
       "n": 9,
-      "a": "Giant Cookie",
-      "b": "100 Mini Cookies"
+      "a": "Karaoke Night",
+      "b": "Movie Marathon"
     },
     {
       "n": 10,
-      "a": "Pool Party",
-      "b": "Snow Party"
+      "a": "Snowy New Year",
+      "b": "Sunny New Year"
     },
     {
       "n": 11,
-      "a": "Roller Coaster",
-      "b": "Water Slide"
+      "a": "Big Crowd",
+      "b": "Just Family"
     },
     {
       "n": 12,
-      "a": "Camping",
-      "b": "Luxury Hotel"
+      "a": "Chocolate Fountain",
+      "b": "Popcorn Machine"
     },
     {
       "n": 13,
-      "a": "Road Trip",
-      "b": "Cruise Trip"
+      "a": "Drop the Ball",
+      "b": "Launch Fireworks"
     },
     {
       "n": 14,
-      "a": "Video Games",
-      "b": "Board Games"
+      "a": "Treehouse Party",
+      "b": "Boat Party"
     },
     {
       "n": 15,
-      "a": "Zoo Day",
-      "b": "Aquarium Day"
+      "a": "Stay Up All Night",
+      "b": "First Sunrise"
     },
     {
       "n": 16,
-      "a": "Super Hearing",
-      "b": "X-Ray Vision"
+      "a": "$50,000 Once",
+      "b": "Trip Every Month"
     },
     {
       "n": 17,
-      "a": "Control Fire",
-      "b": "Control Water"
+      "a": "Straight A's",
+      "b": "Sports Star"
     },
     {
       "n": 18,
-      "a": "Super Memory",
-      "b": "Super Speed Reading"
+      "a": "New Phone",
+      "b": "Gaming Setup"
     },
     {
       "n": 19,
-      "a": "Walk on Walls",
-      "b": "Bounce Sky High"
+      "a": "Puppy",
+      "b": "Kitten"
     },
     {
       "n": 20,
-      "a": "Turn Tiny",
-      "b": "Turn Giant"
+      "a": "Any Language",
+      "b": "Any Instrument"
     },
     {
       "n": 21,
-      "a": "Control Weather",
-      "b": "Control Plants"
+      "a": "No Homework",
+      "b": "No Chores"
     },
     {
       "n": 22,
-      "a": "Never Sleep",
-      "b": "Never Get Sick"
+      "a": "Meet Your Idol",
+      "b": "1M Subscribers"
     },
     {
       "n": 23,
-      "a": "Night Vision",
-      "b": "Eagle Vision"
+      "a": "Visit Space",
+      "b": "Deep Ocean"
     },
     {
       "n": 24,
-      "a": "Freeze Things",
-      "b": "Move Things by Mind"
+      "a": "Dream Bedroom",
+      "b": "Swimming Pool"
     },
     {
       "n": 25,
-      "a": "Copy Yourself",
-      "b": "Shape Shift"
+      "a": "Amazing Chef",
+      "b": "Amazing Artist"
     },
     {
       "n": 26,
-      "a": "Breathe Fire",
-      "b": "Shoot Ice"
+      "a": "More Summer",
+      "b": "More Winter"
     },
     {
       "n": 27,
-      "a": "Super Jump",
-      "b": "Super Swim"
+      "a": "Theme Park Pass",
+      "b": "Movie Tickets"
     },
     {
       "n": 28,
-      "a": "Glow in the Dark",
-      "b": "Change Colors"
+      "a": "10 New Friends",
+      "b": "One Best Friend"
     },
     {
       "n": 29,
-      "a": "Talk to Plants",
-      "b": "Talk to Machines"
+      "a": "Win a Car",
+      "b": "Win a Vacation"
     },
     {
       "n": 30,
-      "a": "Find Lost Things",
-      "b": "Fix Anything"
+      "a": "Movie Star",
+      "b": "Big Stage"
     },
     {
       "n": 31,
-      "a": "Be a Millionaire",
-      "b": "Be World Famous"
+      "a": "See 2027",
+      "b": "Redo a 2026 Day"
     },
     {
       "n": 32,
-      "a": "Own a Zoo",
-      "b": "Own a Theme Park"
+      "a": "Always Early",
+      "b": "Always Lucky"
     },
     {
       "n": 33,
-      "a": "Private Jet",
-      "b": "Private Island"
+      "a": "No Phone: 1 Month",
+      "b": "No Sweets: 1 Year"
     },
     {
       "n": 34,
-      "a": "Invent Something",
-      "b": "Discover Something"
+      "a": "Fly",
+      "b": "Be Invisible"
     },
     {
       "n": 35,
-      "a": "Be an Astronaut",
-      "b": "Be a Pilot"
+      "a": "Read Minds",
+      "b": "Talk to Animals"
     },
     {
       "n": 36,
-      "a": "Write a Hit Song",
-      "b": "Make a Hit Movie"
+      "a": "Pause Time",
+      "b": "Rewind 10s"
     },
     {
       "n": 37,
-      "a": "Win Gold Medal",
-      "b": "Win Science Prize"
+      "a": "1 Huge Wish",
+      "b": "1 Wish a Month"
     },
     {
       "n": 38,
-      "a": "Live by the Sea",
-      "b": "Live in the Mountains"
+      "a": "Never Tired",
+      "b": "Never Cold"
     },
     {
       "n": 39,
-      "a": "Fast Car",
-      "b": "Big Truck"
+      "a": "Teleport",
+      "b": "Time Travel Once"
     },
     {
       "n": 40,
-      "a": "Magic Wand",
-      "b": "Magic Carpet"
+      "a": "Know Every Answer",
+      "b": "Win Every Game"
     },
     {
       "n": 41,
-      "a": "Unlimited Books",
-      "b": "Unlimited Games"
+      "a": "Castle Home",
+      "b": "Spaceship Home"
     },
     {
       "n": 42,
-      "a": "Pet Panda",
-      "b": "Pet Penguin"
+      "a": "Robot Helper",
+      "b": "Pet Dragon"
     },
     {
       "n": 43,
-      "a": "Snow Day Every Week",
-      "b": "Extra Weekend Day"
+      "a": "Super Strong",
+      "b": "Super Fast"
     },
     {
       "n": 44,
-      "a": "Time Capsule",
-      "b": "Message From Future"
+      "a": "Have Wings",
+      "b": "Breathe Underwater"
     },
     {
       "n": 45,
-      "a": "Lucky 2027",
-      "b": "Exciting 2027"
+      "a": "Year of Adventure",
+      "b": "Year of Luck"
     }
   ]
 }

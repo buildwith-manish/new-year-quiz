@@ -1,51 +1,53 @@
-# Voiceover script (set 2)
+# Voiceover script
 
-Hook: Round two of choices! Pick before the timer ends.
+Optional clips: public/voiceover/q01.mp3 ... q45.mp3 (keep each under 5.5 s).
 
-q01: Would you rather: Burgers, or Tacos?
-q02: Would you rather: Ice Cream, or Donuts?
-q03: Would you rather: Pancakes, or Waffles?
-q04: Would you rather: Chocolate, or Candy?
-q05: Would you rather: French Fries, or Onion Rings?
-q06: Would you rather: Milkshake, or Smoothie?
-q07: Would you rather: Breakfast for Dinner, or Dinner for Breakfast?
-q08: Would you rather: Sweet Forever, or Salty Forever?
-q09: Would you rather: Giant Cookie, or 100 Mini Cookies?
-q10: Would you rather: Pool Party, or Snow Party?
-q11: Would you rather: Roller Coaster, or Water Slide?
-q12: Would you rather: Camping, or Luxury Hotel?
-q13: Would you rather: Road Trip, or Cruise Trip?
-q14: Would you rather: Video Games, or Board Games?
-q15: Would you rather: Zoo Day, or Aquarium Day?
-q16: Would you rather: Super Hearing, or X-Ray Vision?
-q17: Would you rather: Control Fire, or Control Water?
-q18: Would you rather: Super Memory, or Super Speed Reading?
-q19: Would you rather: Walk on Walls, or Bounce Sky High?
-q20: Would you rather: Turn Tiny, or Turn Giant?
-q21: Would you rather: Control Weather, or Control Plants?
-q22: Would you rather: Never Sleep, or Never Get Sick?
-q23: Would you rather: Night Vision, or Eagle Vision?
-q24: Would you rather: Freeze Things, or Move Things by Mind?
-q25: Would you rather: Copy Yourself, or Shape Shift?
-q26: Would you rather: Breathe Fire, or Shoot Ice?
-q27: Would you rather: Super Jump, or Super Swim?
-q28: Would you rather: Glow in the Dark, or Change Colors?
-q29: Would you rather: Talk to Plants, or Talk to Machines?
-q30: Would you rather: Find Lost Things, or Fix Anything?
-q31: Would you rather: Be a Millionaire, or Be World Famous?
-q32: Would you rather: Own a Zoo, or Own a Theme Park?
-q33: Would you rather: Private Jet, or Private Island?
-q34: Would you rather: Invent Something, or Discover Something?
-q35: Would you rather: Be an Astronaut, or Be a Pilot?
-q36: Would you rather: Write a Hit Song, or Make a Hit Movie?
-q37: Would you rather: Win Gold Medal, or Win Science Prize?
-q38: Would you rather: Live by the Sea, or Live in the Mountains?
-q39: Would you rather: Fast Car, or Big Truck?
-q40: Would you rather: Magic Wand, or Magic Carpet?
-q41: Would you rather: Unlimited Books, or Unlimited Games?
-q42: Would you rather: Pet Panda, or Pet Penguin?
-q43: Would you rather: Snow Day Every Week, or Extra Weekend Day?
-q44: Would you rather: Time Capsule, or Message From Future?
-q45: Would you rather: Lucky 2027, or Exciting 2027?
+Hook: Your choices tonight decide your 2027! Pick before the timer ends.
 
-Outro: Which choice was hardest? Comment it!
+q01: Would you rather: Outdoor Fireworks, or Cozy Couch?
+q02: Would you rather: Unlimited Pizza, or Unlimited Dessert?
+q03: Would you rather: Dance Till 12, or Games Till 12?
+q04: Would you rather: Host the Party, or Be the Guest?
+q05: Would you rather: New York Party, or Beach Party?
+q06: Would you rather: Sparklers, or Confetti Cannons?
+q07: Would you rather: Fancy Outfit, or Comfy Pajamas?
+q08: Would you rather: Hot Chocolate, or Sparkling Juice?
+q09: Would you rather: Karaoke Night, or Movie Marathon?
+q10: Would you rather: Snowy New Year, or Sunny New Year?
+q11: Would you rather: Big Crowd, or Just Family?
+q12: Would you rather: Chocolate Fountain, or Popcorn Machine?
+q13: Would you rather: Drop the Ball, or Launch Fireworks?
+q14: Would you rather: Treehouse Party, or Boat Party?
+q15: Would you rather: Stay Up All Night, or First Sunrise?
+q16: Would you rather: $50,000 Once, or Trip Every Month? That's a free trip every month in 2027.
+q17: Would you rather: Straight A's, or Sports Star?
+q18: Would you rather: New Phone, or Gaming Setup?
+q19: Would you rather: Puppy, or Kitten?
+q20: Would you rather: Any Language, or Any Instrument?
+q21: Would you rather: No Homework, or No Chores?
+q22: Would you rather: Meet Your Idol, or 1M Subscribers?
+q23: Would you rather: Visit Space, or Deep Ocean?
+q24: Would you rather: Dream Bedroom, or Swimming Pool?
+q25: Would you rather: Amazing Chef, or Amazing Artist?
+q26: Would you rather: More Summer, or More Winter?
+q27: Would you rather: Theme Park Pass, or Movie Tickets?
+q28: Would you rather: 10 New Friends, or One Best Friend?
+q29: Would you rather: Win a Car, or Win a Vacation?
+q30: Would you rather: Movie Star, or Big Stage?
+q31: Would you rather: See 2027, or Redo a 2026 Day?
+q32: Would you rather: Always Early, or Always Lucky?
+q33: Would you rather: No Phone: 1 Month, or No Sweets: 1 Year?
+q34: Would you rather: Fly, or Be Invisible?
+q35: Would you rather: Read Minds, or Talk to Animals?
+q36: Would you rather: Pause Time, or Rewind 10s?
+q37: Would you rather: 1 Huge Wish, or 1 Wish a Month?
+q38: Would you rather: Never Tired, or Never Cold?
+q39: Would you rather: Teleport, or Time Travel Once?
+q40: Would you rather: Know Every Answer, or Win Every Game?
+q41: Would you rather: Castle Home, or Spaceship Home?
+q42: Would you rather: Robot Helper, or Pet Dragon?
+q43: Would you rather: Super Strong, or Super Fast?
+q44: Would you rather: Have Wings, or Breathe Underwater?
+q45: Would you rather: Year of Adventure, or Year of Luck?
+
+Outro: Which choice was hardest? Comment it, and Happy New Year 2027!

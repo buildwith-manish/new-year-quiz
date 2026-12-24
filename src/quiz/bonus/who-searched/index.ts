@@ -1,1 +1,0 @@
-export {WhoSearchedBonus} from './WhoSearchedBonus';
