@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame} from 'remotion';
 import episode from '../../episodes/new-year.json';
 import {ACCENTS, Background, Confetti, FONT, FPS, Firework, FireworkTransition, GOLD, Sfx, Title, YearFlip, findFile} from './theme';
+import {Watermark} from './Watermark';
 
 const TEASER = 3 * FPS;
 const FLIP = 2 * FPS;
@@ -126,7 +127,6 @@ const Header: React.FC<{title: string; count?: string; gold?: boolean}> = ({titl
     <div style={{position: 'absolute', top: 70, width: '100%', textAlign: 'center', fontSize: gold ? 100 : 80, lineHeight: '110px', fontWeight: 700,
       color: gold ? GOLD : 'white', textShadow: gold ? `0 0 50px ${GOLD}` : '0 6px 0 rgba(0,0,0,0.4)'}}>{title}</div>
     {count ? <div style={{position: 'absolute', top: 92, left: 120, fontSize: 56, fontWeight: 600}}>{count}</div> : null}
-    <div style={{position: 'absolute', top: 97, right: 120, fontSize: 48, fontWeight: 600, opacity: 0.7}}>QUIZ MATRIX</div>
   </>
 );
 
@@ -207,6 +207,7 @@ export const NewYearVideo: React.FC = () => {
     <AbsoluteFill>
       <Background accent={accentNow} />
       {parts}
+      <Watermark since={TEASER + FLIP + HOOK + CARD} until={DURATION - OUTRO} />
     </AbsoluteFill>
   );
 };
