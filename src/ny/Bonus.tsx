@@ -8,7 +8,7 @@ export const BONUS = [
   {name: 'Letter Drop', ask: 'A boy, a guitar and the Land of the Dead', answer: 'Coco'},
   {name: 'Real or Fake?', ask: 'Is this a real movie?', answer: 'REAL! It came out in 2009'},
   {name: 'Finish the Title', ask: 'Say the missing word', answer: 'How to Train Your Dragon'},
-  {name: 'Unscramble', ask: 'Fix the letters to find the movie', answer: 'Frozen'},
+  {name: 'Unscramble', ask: 'Fix the letters to find the movie', answer: 'Aladdin'},
   {name: 'Your 2027 Movie', ask: 'Pause now. What you land on is your movie for 2027!', answer: 'Comment your movie!'},
 ];
 
@@ -40,7 +40,7 @@ export const BonusBody: React.FC<{i: number; timer: number}> = ({i, timer}) => {
       {i === 1 ? <Big top={750}>Cloudy with a Chance of Meatballs</Big> : null}
       {i === 2 ? <Big top={750} size={170}>{`How to Train Your ${done ? 'Dragon' : '______'}`}</Big> : null}
       {/* The first letter locks in halfway as a hint. */}
-      {i === 3 ? <Tiles letters={done ? 'FROZEN' : sec >= 5 ? 'FNOZRE' : 'NOZREF'} top={710} color={done ? C.green : 'white'} /> : null}
+      {i === 3 ? <Tiles letters={done ? 'ALADDIN' : sec >= 5 ? 'ANIDLDA' : 'DNIALDA'} top={710} color={done ? C.green : 'white'} /> : null}
       {/* Keeps shuffling through the reveal, so a pause at any moment gives a movie. */}
       {i === 4 ? (
         <div style={{...row, top: 700}}>
