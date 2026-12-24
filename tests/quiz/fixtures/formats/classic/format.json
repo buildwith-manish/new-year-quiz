@@ -1,7 +1,0 @@
-{
-  "name": "classic",
-  "variant": "nfl",
-  "description": "Test format: three levels, multiple choice, a search bonus.",
-  "timings": {"timerSec": 5, "hookSec": 6},
-  "bonusTypes": ["search", "emoji"]
-}

@@ -1,1 +1,0 @@
-export {TripleLockBonus} from './TripleLockBonus';
