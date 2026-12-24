@@ -4,8 +4,16 @@ import movies from '../../episodes/movies.json';
 import {C, CLAMP, Confetti, DISPLAY, FPS, GLASS, PUSH, SHADOW, Screen, Sfx, Shine, findFile, useSpring} from './theme';
 import {Watermark} from './Watermark';
 
-const LEVELS = [{name: 'Easy', sec: 6, tint: C.green}, {name: 'Medium', sec: 7, tint: C.orange}, {name: 'Hard', sec: 10, tint: C.red}];
+const LEVELS = [
+  {name: 'Easy', sec: 6, tint: C.green, count: 15},
+  {name: 'Medium', sec: 7, tint: C.orange, count: 15},
+  {name: 'Hard', sec: 10, tint: C.red, count: 15},
+  {name: 'Bonus', sec: 10, tint: C.yellow, count: 5},
+];
 type Level = (typeof LEVELS)[number];
+const TOTAL = LEVELS.reduce((t, l) => t + l.count, 0);
+/** Levels whose three clues flip over one at a time across the question, instead of nearly all at once. */
+const PROGRESSIVE_REVEAL = new Set(['Hard', 'Bonus']);
 const REVEAL = 3 * FPS;
 const HOOK = 2.5 * FPS;
 const CARD = 3 * FPS;
@@ -18,7 +26,7 @@ const SCORE = 3 * FPS;
 const TEASER_SET = 31;
 /** Seconds after the start of a Hard question at which clues A, B and C flip over. */
 const HARD_CLUES = [0, 3, 6];
-export const DURATION = FIRST_CARD - CARD + TEASER + HOOK + OUTRO + 2 * SCORE + LEVELS.reduce((t, l) => t + CARD + 15 * (l.sec * FPS + REVEAL), 0);
+export const DURATION = FIRST_CARD - CARD + TEASER + HOOK + OUTRO + (LEVELS.length - 1) * SCORE + LEVELS.reduce((t, l) => t + CARD + l.count * (l.sec * FPS + REVEAL), 0);
 const pad = (n: number) => String(n).padStart(2, '0');
 const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
@@ -65,11 +73,11 @@ const Header: React.FC<{n: number; level: Level}> = ({n, level}) => {
       <div style={{position: 'absolute', top: 100, left: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52, display: 'flex', alignItems: 'center', gap: 32}}>
         <span style={{color: level.tint}}>{level.name}</span>
         <span style={{width: 3, height: 48, background: 'rgba(255,255,255,0.22)'}} />
-        <span>{`${n} of 45`}</span>
+        <span>{`${n} of ${TOTAL}`}</span>
       </div>
       <div style={{position: 'absolute', top: 108, width: '100%', textAlign: 'center', fontFamily: DISPLAY, fontSize: 82}}>Guess the Movie</div>
       <div style={{position: 'absolute', top: 236, left: 880, width: 800, height: 14, borderRadius: 7, background: 'rgba(255,255,255,0.14)'}}>
-        <div style={{width: `${((n - 1 + fill) / 45) * 100}%`, height: '100%', borderRadius: 7, background: level.tint}} />
+        <div style={{width: `${((n - 1 + fill) / TOTAL) * 100}%`, height: '100%', borderRadius: 7, background: level.tint}} />
       </div>
     </>
   );
@@ -126,7 +134,7 @@ const Question: React.FC<{n: number; level: Level}> = ({n, level}) => {
       <Header n={n} level={level} />
       <AbsoluteFill style={{transform: `scale(${1 + 0.03 * punch})`}}>
         {[0, 1, 2].map((i) => (
-          <ClueImage key={i} id={id} index={i} at={level.name === 'Hard' ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} />
+          <ClueImage key={i} id={id} index={i} at={PROGRESSIVE_REVEAL.has(level.name) ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} />
         ))}
         <Confetti at={timer} x={1280} y={1180} />
         {frame < timer ? <Ring timer={timer} /> : <Answer title={movies[n - 1]} at={timer} />}
@@ -232,6 +240,7 @@ export const MovieQuiz: React.FC = () => {
   };
   add('teaser', TEASER, C.blue, <Teaser />);
   add('hook', HOOK, C.blue, <Title />);
+  let done = 0;
   LEVELS.forEach((level, r) => {
     add(level.name, r === 0 ? FIRST_CARD : CARD, level.tint, (
       <>
@@ -240,12 +249,12 @@ export const MovieQuiz: React.FC = () => {
         <Sfx name="impact-soft-1" volume={0.45} />
       </>
     ));
-    for (let i = 0; i < 15; i++) {
-      const n = r * 15 + i + 1;
+    for (let i = 0; i < level.count; i++) {
+      const n = done + i + 1;
       add(`q${n}`, level.sec * FPS + REVEAL, level.tint, <Question n={n} level={level} />);
     }
-    if (r < 2) {
-      const done = (r + 1) * 15;
+    done += level.count;
+    if (r < LEVELS.length - 1) {
       add(`score${done}`, SCORE, C.blue, <><Card art={<Badge text={`${done}`} color={C.blue} />} title={`How many out of ${done}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /></>);
     }
   });
