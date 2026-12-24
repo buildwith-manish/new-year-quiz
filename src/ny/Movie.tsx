@@ -19,7 +19,7 @@ export const DURATION = TEASER + HOOK + OUTRO + 2 * SCORE + LEVELS.reduce((t, l)
 const pad = (n: number) => String(n).padStart(2, '0');
 const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
-/** A clue with no card behind it: springs up, then flips from a lock to the plain picture. */
+/** The picture is the card: rounded corners and a soft shadow. Springs up, then flips from a lock. */
 const ClueImage: React.FC<{id: string; index: number; at: number; zoomEnd: number}> = ({id, index, at, zoomEnd}) => {
   const frame = useCurrentFrame();
   const rise = useSpring(8 + index * 6, 14);
@@ -29,7 +29,7 @@ const ClueImage: React.FC<{id: string; index: number; at: number; zoomEnd: numbe
   const zoom = interpolate(frame, [at, zoomEnd], [1, 1.12], CLAMP);
   const face: React.CSSProperties = {position: 'absolute', inset: 0, backfaceVisibility: 'hidden', ...center};
   return (
-    <div style={{position: 'absolute', top: 300, left: 140 + index * 770, width: 740, height: 740, opacity: Math.min(1, rise),
+    <div style={{position: 'absolute', top: 310, left: 140 + index * 780, width: 720, height: 720, opacity: Math.min(1, rise),
       transform: `translateY(${(1 - rise) * 160}px) scale(${0.85 + 0.15 * rise})`}}>
       <div style={{width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d',
         transform: `perspective(2400px) rotateY(${(1 - turn) * 180}deg)`}}>
@@ -41,8 +41,11 @@ const ClueImage: React.FC<{id: string; index: number; at: number; zoomEnd: numbe
           <div style={{fontSize: 68}}>{`Clue ${index + 1}`}</div>
         </div>
         <div style={face}>
-          <div style={{width: '100%', height: '100%', ...center, fontSize: 70, color: C.grey, transform: `scale(${zoom})`}}>
-            {file ? <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'contain'}} /> : `${id}${letter}.png`}
+          {/* The card stays still; the picture zooms inside it, so neighbouring cards never touch. */}
+          <div style={{width: '100%', height: '100%', borderRadius: 96, overflow: 'hidden', boxShadow: '0 40px 90px rgba(0,0,0,0.55)'}}>
+            <div style={{width: '100%', height: '100%', ...center, fontSize: 70, color: C.grey, transform: `scale(${zoom})`}}>
+              {file ? <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /> : `${id}${letter}.png`}
+            </div>
           </div>
         </div>
       </div>
