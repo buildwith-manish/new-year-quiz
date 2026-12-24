@@ -19,34 +19,31 @@ export const DURATION = TEASER + HOOK + OUTRO + 2 * SCORE + LEVELS.reduce((t, l)
 const pad = (n: number) => String(n).padStart(2, '0');
 const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
-/** A white tile that springs up, then flips from a locked back to the picture. */
-const ClueCard: React.FC<{id: string; index: number; at: number; zoomEnd: number; shineAt: number}> = ({id, index, at, zoomEnd, shineAt}) => {
+/** A clue with no card behind it: springs up, then flips from a lock to the plain picture. */
+const ClueImage: React.FC<{id: string; index: number; at: number; zoomEnd: number}> = ({id, index, at, zoomEnd}) => {
   const frame = useCurrentFrame();
   const rise = useSpring(8 + index * 6, 14);
   const turn = useSpring(at, 15, 120);
   const letter = 'ABC'[index];
   const file = findFile(`movie/${id}${letter}`);
   const zoom = interpolate(frame, [at, zoomEnd], [1, 1.12], CLAMP);
-  const face: React.CSSProperties = {position: 'absolute', inset: 0, borderRadius: 120, overflow: 'hidden', backfaceVisibility: 'hidden', ...center};
+  const face: React.CSSProperties = {position: 'absolute', inset: 0, backfaceVisibility: 'hidden', ...center};
   return (
     <div style={{position: 'absolute', top: 300, left: 140 + index * 770, width: 740, height: 740, opacity: Math.min(1, rise),
       transform: `translateY(${(1 - rise) * 160}px) scale(${0.85 + 0.15 * rise})`}}>
-      <div style={{width: '100%', height: '100%', position: 'relative', borderRadius: 120, boxShadow: SHADOW, transformStyle: 'preserve-3d',
+      <div style={{width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d',
         transform: `perspective(2400px) rotateY(${(1 - turn) * 180}deg)`}}>
-        <div style={{...face, transform: 'rotateY(180deg)', ...GLASS, flexDirection: 'column', gap: 30, color: C.grey}}>
+        <div style={{...face, transform: 'rotateY(180deg)', flexDirection: 'column', gap: 30, color: C.grey}}>
           <svg width={160} height={190} viewBox="0 0 160 190">
             <path d="M40 85V55a40 40 0 0 1 80 0v30" fill="none" stroke={C.grey} strokeWidth={20} />
             <rect x={15} y={80} width={130} height={105} rx={28} fill={C.grey} />
           </svg>
           <div style={{fontSize: 68}}>{`Clue ${index + 1}`}</div>
         </div>
-        <div style={{...face, ...GLASS}}>
-          <div style={{position: 'absolute', inset: 16, borderRadius: 104, overflow: 'hidden', background: '#14141C'}}>
-            <div style={{width: '100%', height: '100%', ...center, fontSize: 70, color: C.grey, transform: `scale(${zoom})`}}>
-              {file ? <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /> : `${id}${letter}.png`}
-            </div>
+        <div style={face}>
+          <div style={{width: '100%', height: '100%', ...center, fontSize: 70, color: C.grey, transform: `scale(${zoom})`}}>
+            {file ? <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'contain'}} /> : `${id}${letter}.png`}
           </div>
-          <Shine at={shineAt + index * 6} />
         </div>
       </div>
       <Sequence from={at} durationInFrames={FPS}><Sfx name={`pop-${index + 1}`} volume={0.45} /></Sequence>
@@ -59,9 +56,9 @@ const Header: React.FC<{n: number; level: Level}> = ({n, level}) => {
   const fill = useSpring(10, 18);
   return (
     <>
-      <div style={{position: 'absolute', top: 100, left: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52, color: level.tint}}>{level.name}</div>
+      <div style={{position: 'absolute', top: 100, left: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52}}>{`${n} of 45`}</div>
       <div style={{position: 'absolute', top: 108, width: '100%', textAlign: 'center', fontFamily: DISPLAY, fontSize: 82}}>Guess the Movie</div>
-      <div style={{position: 'absolute', top: 100, right: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52}}>{`${n} of 45`}</div>
+      <div style={{position: 'absolute', top: 100, right: 140, ...GLASS, borderRadius: 60, padding: '18px 52px', fontSize: 52, color: level.tint}}>{level.name}</div>
       <div style={{position: 'absolute', top: 236, left: 880, width: 800, height: 14, borderRadius: 7, background: 'rgba(255,255,255,0.14)'}}>
         <div style={{width: `${((n - 1 + fill) / 45) * 100}%`, height: '100%', borderRadius: 7, background: level.tint}} />
       </div>
@@ -120,7 +117,7 @@ const Question: React.FC<{n: number; level: Level}> = ({n, level}) => {
       <Header n={n} level={level} />
       <AbsoluteFill style={{transform: `scale(${1 + 0.03 * punch})`}}>
         {[0, 1, 2].map((i) => (
-          <ClueCard key={i} id={id} index={i} at={level.name === 'Hard' ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} shineAt={timer} />
+          <ClueImage key={i} id={id} index={i} at={level.name === 'Hard' ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} />
         ))}
         <Confetti at={timer} x={1280} y={1180} />
         {frame < timer ? <Ring timer={timer} /> : <Answer title={movies[n - 1]} at={timer} />}
@@ -137,7 +134,7 @@ const Teaser: React.FC = () => {
   const s = useSpring(50, 12);
   return (
     <AbsoluteFill>
-      {[0, 1, 2].map((i) => <ClueCard key={i} id={pad(TEASER_SET)} index={i} at={14 + i * 12} zoomEnd={TEASER} shineAt={100} />)}
+      {[0, 1, 2].map((i) => <ClueImage key={i} id={pad(TEASER_SET)} index={i} at={14 + i * 12} zoomEnd={TEASER} />)}
       <div style={{position: 'absolute', top: 1105, right: 140, background: C.blue, color: 'white', fontFamily: DISPLAY, fontSize: 108,
         padding: '40px 90px', borderRadius: '100px 100px 24px 100px', transformOrigin: 'bottom right', transform: `scale(${s})`}}>Can you guess it?</div>
     </AbsoluteFill>
