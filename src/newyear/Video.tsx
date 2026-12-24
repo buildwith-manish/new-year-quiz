@@ -135,8 +135,8 @@ export const NewYearThumbnail: React.FC = () => (
   <AbsoluteFill>
     <Background />
     <div style={{transform: 'scale(1)', width: '100%', height: '100%'}}>
-      <Option n={40} side="A" label="PANDA" />
-      <Option n={40} side="B" label="PENGUIN" />
+      <Option n={42} side="A" label="PANDA" />
+      <Option n={42} side="B" label="PENGUIN" />
     </div>
     <div style={{position: 'absolute', top: 40, width: '100%', textAlign: 'center', fontFamily: FONT, fontWeight: 700, fontSize: 130, color: '#FFD60A'}}>PICK ONE!</div>
   </AbsoluteFill>
