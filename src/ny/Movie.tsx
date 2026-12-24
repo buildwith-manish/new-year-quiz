@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import movies from '../../episodes/movies.json';
 import {C, CLAMP, Confetti, DISPLAY, FPS, GLASS, PUSH, SHADOW, Screen, Sfx, Shine, findFile, useSpring} from './theme';
+import {BONUS, BonusBody} from './Bonus';
 import {Watermark} from './Watermark';
 
 const LEVELS = [
@@ -13,7 +14,7 @@ const LEVELS = [
 type Level = (typeof LEVELS)[number];
 const TOTAL = LEVELS.reduce((t, l) => t + l.count, 0);
 /** Levels whose three clues flip over one at a time across the question, instead of nearly all at once. */
-const PROGRESSIVE_REVEAL = new Set(['Hard', 'Bonus']);
+const PROGRESSIVE_REVEAL = new Set(['Hard']);
 const REVEAL = 3 * FPS;
 const HOOK = 2.5 * FPS;
 const CARD = 3 * FPS;
@@ -75,7 +76,7 @@ const Header: React.FC<{n: number; level: Level}> = ({n, level}) => {
         <span style={{width: 3, height: 48, background: 'rgba(255,255,255,0.22)'}} />
         <span>{`${n} of ${TOTAL}`}</span>
       </div>
-      <div style={{position: 'absolute', top: 108, width: '100%', textAlign: 'center', fontFamily: DISPLAY, fontSize: 82}}>Guess the Movie</div>
+      <div style={{position: 'absolute', top: 108, width: '100%', textAlign: 'center', fontFamily: DISPLAY, fontSize: 82}}>{level.name === 'Bonus' ? 'Bonus Games' : 'Guess the Movie'}</div>
       <div style={{position: 'absolute', top: 236, left: 880, width: 800, height: 14, borderRadius: 7, background: 'rgba(255,255,255,0.14)'}}>
         <div style={{width: `${((n - 1 + fill) / TOTAL) * 100}%`, height: '100%', borderRadius: 7, background: level.tint}} />
       </div>
@@ -129,15 +130,16 @@ const Question: React.FC<{n: number; level: Level}> = ({n, level}) => {
   const id = pad(n);
   const punch = useSpring(timer, 11);
   const voice = findFile(`voiceover/q${id}`);
+  const bonus = level.name === 'Bonus' ? n - (TOTAL - level.count) - 1 : -1;
   return (
     <AbsoluteFill>
       <Header n={n} level={level} />
       <AbsoluteFill style={{transform: `scale(${1 + 0.03 * punch})`}}>
-        {[0, 1, 2].map((i) => (
+        {bonus >= 0 ? <BonusBody i={bonus} timer={timer} /> : [0, 1, 2].map((i) => (
           <ClueImage key={i} id={id} index={i} at={PROGRESSIVE_REVEAL.has(level.name) ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} />
         ))}
         <Confetti at={timer} x={1280} y={1180} />
-        {frame < timer ? <Ring timer={timer} /> : <Answer title={movies[n - 1]} at={timer} />}
+        {frame < timer ? <Ring timer={timer} /> : <Answer title={bonus >= 0 ? BONUS[bonus].answer : movies[n - 1]} at={timer} />}
       </AbsoluteFill>
       {[3, 2, 1].map((s) => <Sequence key={s} from={timer - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>)}
       <Sequence from={timer}><Sfx name="chime-success-1" volume={0.5} /></Sequence>

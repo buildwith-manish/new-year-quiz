@@ -1,6 +1,6 @@
 # new-year-quiz (main): Guess the Movie, New Year 2027
 
-1. Make images from `prompts/` and save as `public/movie/01A.png` ... `50C.png` (45 main + a 5-question Bonus round, 46-50).
+1. Make images from `prompts/` and save as `public/movie/01A.png` ... `45C.png` (45 main). The Bonus round (46-50) is five text-only games in `src/ny/Bonus.tsx`.
 2. `npm ci && npm run studio` to preview.
 3. Actions > Render video (chunked): composition `MovieQuiz`, preset `final-4k`.
 

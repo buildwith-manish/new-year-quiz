@@ -1,1 +1,1 @@
-Put 01A.png ... 50C.png here (45 main rounds + a 5-question Bonus round, 46-50).
+Put 01A.png ... 45C.png here. The Bonus round (46-50) needs no pictures.
