@@ -7,23 +7,25 @@ import {Watermark} from './Watermark';
 const LEVELS = [{name: 'Easy', sec: 6, tint: C.green}, {name: 'Medium', sec: 7, tint: C.orange}, {name: 'Hard', sec: 10, tint: C.red}];
 type Level = (typeof LEVELS)[number];
 const REVEAL = 3 * FPS;
-const HOOK = 5 * FPS;
+const HOOK = 2.5 * FPS;
 const CARD = 3 * FPS;
 const OUTRO = 10 * FPS;
-const TEASER = 3 * FPS;
+const TEASER = 3.5 * FPS;
+/** The first round card is shorter, so question 1 arrives sooner. */
+const FIRST_CARD = 1.5 * FPS;
 const SCORE = 3 * FPS;
 /** The clue set shown in the cold open (its answer is not revealed there). */
 const TEASER_SET = 31;
 /** Seconds after the start of a Hard question at which clues A, B and C flip over. */
 const HARD_CLUES = [0, 3, 6];
-export const DURATION = TEASER + HOOK + OUTRO + 2 * SCORE + LEVELS.reduce((t, l) => t + CARD + 15 * (l.sec * FPS + REVEAL), 0);
+export const DURATION = FIRST_CARD - CARD + TEASER + HOOK + OUTRO + 2 * SCORE + LEVELS.reduce((t, l) => t + CARD + 15 * (l.sec * FPS + REVEAL), 0);
 const pad = (n: number) => String(n).padStart(2, '0');
 const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
 /** The picture is the card: rounded corners and a soft shadow. Springs up, then flips from a lock. */
-const ClueImage: React.FC<{id: string; index: number; at: number; zoomEnd: number}> = ({id, index, at, zoomEnd}) => {
+const ClueImage: React.FC<{id: string; index: number; at: number; zoomEnd: number; delay?: number}> = ({id, index, at, zoomEnd, delay = 8}) => {
   const frame = useCurrentFrame();
-  const rise = useSpring(8 + index * 6, 14);
+  const rise = useSpring(delay + index * 6, 14);
   const turn = useSpring(at, 15, 120);
   const letter = 'ABC'[index];
   const file = findFile(`movie/${id}${letter}`);
@@ -136,14 +138,48 @@ const Question: React.FC<{n: number; level: Level}> = ({n, level}) => {
   );
 };
 
-/** Cold open: one clue set and a message bubble, no answer. */
+/** Cold open: the three pictures are there on frame one, with a question and a promise. */
 const Teaser: React.FC = () => {
-  const s = useSpring(50, 12);
+  const title = useSpring(0, 13);
+  const bubble = useSpring(75, 12);
   return (
     <AbsoluteFill>
-      {[0, 1, 2].map((i) => <ClueImage key={i} id={pad(TEASER_SET)} index={i} at={14 + i * 12} zoomEnd={TEASER} />)}
-      <div style={{position: 'absolute', top: 1105, right: 140, background: C.blue, color: 'white', fontFamily: DISPLAY, fontSize: 108,
-        padding: '40px 90px', borderRadius: '100px 100px 24px 100px', transformOrigin: 'bottom right', transform: `scale(${s})`}}>Can you guess it?</div>
+      <div style={{position: 'absolute', top: 90, width: '100%', textAlign: 'center', fontFamily: DISPLAY, fontSize: 132, transform: `scale(${0.92 + 0.08 * title})`}}>Can you name this movie?</div>
+      {[0, 1, 2].map((i) => <ClueImage key={i} id={pad(TEASER_SET)} index={i} at={-FPS} delay={-FPS} zoomEnd={TEASER} />)}
+      <div style={{position: 'absolute', top: 1110, width: '100%', ...center}}>
+        <div style={{background: C.blue, color: 'white', fontFamily: DISPLAY, fontSize: 84, padding: '36px 84px', borderRadius: 100, boxShadow: SHADOW, transform: `scale(${bubble})`}}>{`The answer is at question ${TEASER_SET}`}</div>
+      </div>
+      <Sequence from={0} durationInFrames={FPS}><Sfx name="pop-1" /></Sequence>
+      <Sequence from={75} durationInFrames={FPS}><Sfx name="pop-3" /></Sequence>
+    </AbsoluteFill>
+  );
+};
+
+/** Title screen: rows of clue pictures drift behind the name and the three levels. */
+const Title: React.FC = () => {
+  const frame = useCurrentFrame();
+  const a = useSpring(6, 12);
+  const b = useSpring(18);
+  return (
+    <AbsoluteFill>
+      {[1, 16, 34].map((first, row) => (
+        <div key={row} style={{position: 'absolute', top: row * 490 - 10, left: -500, display: 'flex', gap: 40, opacity: 0.45, transform: `translateX(${(row % 2 ? -1 : 1) * frame * 2}px)`}}>
+          {Array.from({length: 8}, (_, i) => {
+            const file = findFile(`movie/${pad(first + i)}A`);
+            return file ? <Img key={i} src={staticFile(file)} style={{width: 450, height: 450, borderRadius: 72, objectFit: 'cover'}} /> : null;
+          })}
+        </div>
+      ))}
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(7,7,12,0.94) 30%, rgba(7,7,12,0.45) 80%)'}} />
+      <AbsoluteFill style={{...center, flexDirection: 'column', gap: 80, fontFamily: DISPLAY}}>
+        <div style={{fontSize: 230, transform: `scale(${0.8 + 0.2 * a})`}}>Guess the Movie</div>
+        <div style={{display: 'flex', gap: 48, opacity: Math.min(1, b), transform: `translateY(${(1 - b) * 80}px)`}}>
+          {LEVELS.map((l) => (
+            <div key={l.name} style={{...GLASS, borderRadius: 70, padding: '28px 70px', fontSize: 72, color: l.tint}}>{l.name}</div>
+          ))}
+        </div>
+      </AbsoluteFill>
+      <Sfx name="brand-chime-1" />
     </AbsoluteFill>
   );
 };
@@ -195,9 +231,9 @@ export const MovieQuiz: React.FC = () => {
     at += length;
   };
   add('teaser', TEASER, C.blue, <Teaser />);
-  add('hook', HOOK, C.blue, <Card art={<Icon size={360} />} title="Guess the Movie" sub="3 pictures. 45 movies. How many can you get?" />);
+  add('hook', HOOK, C.blue, <Title />);
   LEVELS.forEach((level, r) => {
-    add(level.name, CARD, level.tint, (
+    add(level.name, r === 0 ? FIRST_CARD : CARD, level.tint, (
       <>
         <Confetti at={24} x={1280} y={420} />
         <Card art={<Badge text={`${r + 1}`} color={level.tint} />} title={`${level.name} round`} sub={`${level.sec} seconds each`} />
@@ -220,5 +256,5 @@ export const MovieQuiz: React.FC = () => {
       <Sfx name="brand-chime-1" />
     </>
   ));
-  return <AbsoluteFill style={{background: '#07070C'}}>{parts}<Watermark since={TEASER + HOOK + CARD} until={DURATION - OUTRO} /></AbsoluteFill>;
+  return <AbsoluteFill style={{background: '#07070C'}}>{parts}<Watermark since={TEASER + HOOK + FIRST_CARD} until={DURATION - OUTRO} /></AbsoluteFill>;
 };
