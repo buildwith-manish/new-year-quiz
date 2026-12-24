@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import movies from '../../episodes/movies.json';
 import {C, CLAMP, Confetti, DISPLAY, FPS, GLASS, PUSH, SHADOW, Screen, Sfx, Shine, findFile, useSpring} from './theme';
+import {Watermark} from './Watermark';
 
 const LEVELS = [{name: 'Easy', sec: 6, tint: C.green}, {name: 'Medium', sec: 7, tint: C.orange}, {name: 'Hard', sec: 10, tint: C.red}];
 type Level = (typeof LEVELS)[number];
@@ -219,5 +220,5 @@ export const MovieQuiz: React.FC = () => {
       <Sfx name="brand-chime-1" />
     </>
   ));
-  return <AbsoluteFill style={{background: '#07070C'}}>{parts}</AbsoluteFill>;
+  return <AbsoluteFill style={{background: '#07070C'}}>{parts}<Watermark since={TEASER + HOOK + CARD} until={DURATION - OUTRO} /></AbsoluteFill>;
 };
