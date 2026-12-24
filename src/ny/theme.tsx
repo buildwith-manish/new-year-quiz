@@ -9,9 +9,10 @@ for (const weight of ['600', '700']) {
 export const FPS = 60;
 export const FONT = 'QuizText, sans-serif';
 export const DISPLAY = 'QuizDisplay, QuizText, sans-serif';
-export const C = {ink: '#1C1C1E', grey: '#8E8E93', blue: '#007AFF', green: '#34C759', orange: '#FF9500', red: '#FF3B30', purple: '#AF52DE', yellow: '#FFCC00'};
+export const C = {ink: '#FFFFFF', grey: '#A1A1AA', blue: '#0A84FF', green: '#30D158', orange: '#FF9F0A', red: '#FF453A', purple: '#BF5AF2', yellow: '#FFD60A'};
 export const CLAMP = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-export const SHADOW = '0 40px 90px rgba(30,30,70,0.16), 0 6px 18px rgba(30,30,70,0.08)';
+export const SHADOW = '0 40px 90px rgba(0,0,0,0.55), inset 0 2px 0 rgba(255,255,255,0.14)';
+export const GLASS: React.CSSProperties = {background: 'linear-gradient(160deg, rgba(58,58,72,0.92), rgba(24,24,32,0.92))', border: '2px solid rgba(255,255,255,0.14)', boxShadow: SHADOW};
 
 export const findFile = (base: string): string | null =>
   getStaticFiles().find((f) => ['png', 'jpg', 'jpeg', 'webp', 'mp3', 'wav'].some((e) => f.name.toLowerCase() === `${base}.${e}`.toLowerCase()))?.name ?? null;
@@ -31,10 +32,10 @@ export const Screen: React.FC<{length: number; tint: string; first?: boolean; ch
   const drift = Math.sin(frame / 90) * 4;
   return (
     <AbsoluteFill style={{transform: `translateX(${(1 - enter) * 2560 - leave * 760}px)`, borderRadius: enter < 1 ? 80 : 0, overflow: 'hidden',
-      boxShadow: '-30px 0 80px rgba(0,0,0,0.18)', fontFamily: FONT, color: C.ink, fontWeight: 700,
-      background: `radial-gradient(circle at ${14 + drift}% 8%, ${tint}45, transparent 42%), radial-gradient(circle at ${88 - drift}% 96%, ${C.purple}30, transparent 46%), #F2F2F7`}}>
+      boxShadow: '-30px 0 80px rgba(0,0,0,0.6)', fontFamily: FONT, color: C.ink, fontWeight: 700,
+      background: `radial-gradient(circle at ${14 + drift}% 8%, ${tint}4D, transparent 46%), radial-gradient(circle at ${88 - drift}% 96%, ${C.purple}33, transparent 50%), #07070C`}}>
       {children}
-      <AbsoluteFill style={{background: 'black', opacity: leave * 0.18}} />
+      <AbsoluteFill style={{background: 'black', opacity: leave * 0.45}} />
     </AbsoluteFill>
   );
 };
@@ -65,6 +66,6 @@ export const Shine: React.FC<{at: number}> = ({at}) => {
   if (frame < at || frame > at + 45) return null;
   return (
     <div style={{position: 'absolute', top: '-20%', height: '140%', width: '35%', left: `${interpolate(frame, [at, at + 45], [-60, 140])}%`,
-      transform: 'skewX(-18deg)', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.85), transparent)'}} />
+      transform: 'skewX(-18deg)', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)'}} />
   );
 };
