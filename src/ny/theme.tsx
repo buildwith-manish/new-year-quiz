@@ -136,7 +136,6 @@ export const YearFlip: React.FC<{length: number}> = ({length}) => {
             color: year === 2027 ? interpolateColors(landed, [0, 1], ['#FFFFFF', GOLD]) : 'white'}}>{year}</div>
         );
       })}
-      <Sequence from={55}><Sfx name="brand-chime-1" /></Sequence>
     </AbsoluteFill>
   );
 };

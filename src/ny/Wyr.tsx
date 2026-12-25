@@ -149,8 +149,6 @@ const Teaser: React.FC = () => {
       <Option n={q.n} side="A" label={q.a} lit={1} length={TEASER} />
       <Option n={q.n} side="B" label={q.b} lit={1} length={TEASER} />
       <OrBadge length={TEASER} />
-      <Sfx name="whoosh-fast-2" />
-      <Sequence from={20}><Sfx name="pop-1" /></Sequence>
     </AbsoluteFill>
   );
 };
@@ -197,9 +195,11 @@ export const NewYearVideo: React.FC = () => {
     parts.push(<Sequence key={key} from={at} durationInFrames={length}>{node}</Sequence>);
     at += length;
   };
+  // One composed track for the whole intro (teaser, year wheel, title), so nothing repeats or gets cut off.
+  parts.push(<Sequence key="intro-sound" durationInFrames={TEASER + FLIP + HOOK}><Sfx name="intro-ny" volume={0.9} /></Sequence>);
   add('teaser', TEASER, <Teaser />, paletteFor(TEASER_N));
   add('flip', FLIP, <YearFlip length={FLIP} />);
-  add('hook', HOOK, <><Title top="Play with your family!" main={episode.title} bottom={episode.subtitle} accent={ACCENTS[0]} length={HOOK} /><Sfx name="brand-chime-1" /></>);
+  add('hook', HOOK, <><Title top="Play with your family!" main={episode.title} bottom={episode.subtitle} accent={ACCENTS[0]} length={HOOK} /></>);
   episode.rounds.forEach((round, r) => {
     const accent = ACCENTS[r];
     add(`round${r}`, CARD, <><Sfx name="whoosh-fast-1" /><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" accent={accent} length={CARD} step={r + 1} /><Sfx name="impact-soft-1" /></>, [accent, base[1], base[2], accent]);
