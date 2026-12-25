@@ -31,8 +31,17 @@ const SCORE = 3 * FPS;
 const TEASER_SET = 31;
 /** Seconds after the start of a Hard question at which clues A, B and C flip over. */
 const HARD_CLUES = [0, 2, 4];
-export const DURATION = FIRST_CARD - CARD + TEASER + HOOK + OUTRO + (LEVELS.length - 1) * SCORE + LEVELS.reduce((t, l) => t + CARD + l.count * (l.sec * FPS + REVEAL), 0) + BONUS_AFTER.length * (BONUS_CARD + BONUS_LEVEL.sec * FPS + REVEAL);
 const pad = (n: number) => String(n).padStart(2, '0');
+/** Measured length in seconds of each clip in public/voiceover, keyed by its id in lines.csv. */
+export type VoiceLengths = Record<string, number>;
+/** A question's read clip starts this long after its screen appears, once the slide-in is mostly done. */
+const READ_AT = 20;
+/** The reveal clip starts this long after the answer appears. */
+const REVEAL_VOICE_AT = 15;
+/** Breathing space after a clip before anything else happens. */
+const VOICE_PAD = 18;
+/** Optional mid-countdown lines: movie number to clip id. */
+const HYPE: Record<number, string> = {7: 'hype1', 23: 'hype2', 34: 'hype3', 40: 'hype4'};
 const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
 
 /** The picture is the card: rounded corners and a soft shadow. Springs up, then flips from a lock. */
@@ -88,12 +97,12 @@ const Header: React.FC<{n: number; level: Level}> = ({n, level}) => {
   );
 };
 
-const Ring: React.FC<{timer: number}> = ({timer}) => {
+const Ring: React.FC<{start: number; timer: number}> = ({start, timer}) => {
   const frame = useCurrentFrame();
-  const left = Math.max(0, timer - frame);
+  const left = Math.min(timer, Math.max(0, start + timer - frame));
   const urgent = left <= 3 * FPS;
   const color = urgent ? C.red : C.blue;
-  const beat = urgent ? Math.exp(-((frame - timer + 3 * FPS) % FPS) / 14) : 0;
+  const beat = urgent ? Math.exp(-((frame - start - timer + 3 * FPS) % FPS) / 14) : 0;
   const c = 2 * Math.PI * 100;
   return (
     <div style={{position: 'absolute', left: 1160, top: 1100, width: 240, height: 240, borderRadius: 120, boxShadow: SHADOW, transform: `scale(${1 + 0.14 * beat})`}}>
@@ -128,27 +137,44 @@ const Answer: React.FC<{title: string; at: number}> = ({title, at}) => {
   );
 };
 
+/** Plays public/voiceover/<id>.mp3 from frame `at`, if the file exists. */
+const Voice: React.FC<{id: string; at: number}> = ({id, at}) => {
+  const file = findFile(`voiceover/${id}`);
+  return file ? <Sequence from={at}><Audio src={staticFile(file)} /></Sequence> : null;
+};
+
+/** Frames of one question: read clip, then the countdown, then the reveal. Screens stretch to fit longer clips. */
+const questionTiming = (voice: VoiceLengths, read: string, reveal: string, sec: number) => {
+  const start = voice[read] ? READ_AT + Math.ceil(voice[read] * FPS) : 0;
+  const end = start + sec * FPS;
+  const after = voice[reveal] ? Math.max(REVEAL, REVEAL_VOICE_AT + Math.ceil(voice[reveal] * FPS) + VOICE_PAD) : REVEAL;
+  return {start, end, length: end + after};
+};
+
 /** n is the position in the video; item is the movie number, or the bonus game index. */
-const Question: React.FC<{n: number; item: number; level: Level}> = ({n, item, level}) => {
+const Question: React.FC<{n: number; item: number; level: Level; read: string; reveal: string; start: number}> = ({n, item, level, read, reveal, start}) => {
   const frame = useCurrentFrame();
   const timer = level.sec * FPS;
+  const end = start + timer;
   const id = pad(item);
-  const punch = useSpring(timer, 11);
+  const punch = useSpring(end, 11);
   const bonus = level.name === 'Bonus' ? item : -1;
-  const voice = bonus >= 0 ? null : findFile(`voiceover/q${id}`);
+  const hype = bonus < 0 ? HYPE[item] : undefined;
   return (
     <AbsoluteFill>
       <Header n={n} level={level} />
       <AbsoluteFill style={{transform: `scale(${1 + 0.03 * punch})`}}>
-        {bonus >= 0 ? <BonusBody i={bonus} timer={timer} /> : [0, 1, 2].map((i) => (
-          <ClueImage key={i} id={id} index={i} at={PROGRESSIVE_REVEAL.has(level.name) ? HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={timer} />
+        {bonus >= 0 ? <BonusBody i={bonus} start={start} timer={timer} /> : [0, 1, 2].map((i) => (
+          <ClueImage key={i} id={id} index={i} at={PROGRESSIVE_REVEAL.has(level.name) && i > 0 ? start + HARD_CLUES[i] * FPS : 18 + i * 14} zoomEnd={end} />
         ))}
-        <Confetti at={timer} x={1280} y={1180} />
-        {frame < timer ? <Ring timer={timer} /> : <Answer title={bonus >= 0 ? BONUS[bonus].answer : movies[item - 1]} at={timer} />}
+        <Confetti at={end} x={1280} y={1180} />
+        {frame < end ? <Ring start={start} timer={timer} /> : <Answer title={bonus >= 0 ? BONUS[bonus].answer : movies[item - 1]} at={end} />}
       </AbsoluteFill>
-      {[3, 2, 1].map((s) => <Sequence key={s} from={timer - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>)}
-      <Sequence from={timer}><Sfx name="chime-success-1" volume={0.5} /></Sequence>
-      {voice ? <Sequence from={timer}><Audio src={staticFile(voice)} /></Sequence> : null}
+      {[3, 2, 1].map((s) => <Sequence key={s} from={end - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>)}
+      <Sequence from={end}><Sfx name="chime-success-1" volume={0.5} /></Sequence>
+      <Voice id={read} at={READ_AT} />
+      {hype ? <Voice id={hype} at={start + FPS / 2} /> : null}
+      <Voice id={reveal} at={end + REVEAL_VOICE_AT} />
     </AbsoluteFill>
   );
 };
@@ -230,7 +256,7 @@ const Badge: React.FC<{text: string; color: string}> = ({text, color}) => (
   <div style={{width: 320, height: 320, borderRadius: 90, background: color, color: 'white', fontSize: 160, boxShadow: SHADOW, ...center}}>{text}</div>
 );
 
-export const MovieQuiz: React.FC = () => {
+const buildTimeline = (voice: VoiceLengths) => {
   let at = 0;
   const parts: React.ReactNode[] = [];
   const add = (key: string, length: number, tint: string, node: React.ReactNode) => {
@@ -245,13 +271,23 @@ export const MovieQuiz: React.FC = () => {
     );
     at += length;
   };
-  add('teaser', TEASER, C.blue, <Teaser />);
-  add('hook', HOOK, C.blue, <Title />);
+  /** A title card that lasts at least `min` frames, longer if its clip needs it. */
+  const card = (key: string, min: number, tint: string, clip: string, clipAt: number, node: React.ReactNode) => {
+    const length = voice[clip] ? Math.max(min, clipAt + Math.ceil(voice[clip] * FPS) + VOICE_PAD) : min;
+    add(key, length, tint, <>{node}<Voice id={clip} at={clipAt} /></>);
+    return length;
+  };
+  const question = (n: number, item: number, level: Level, read: string, reveal: string) => {
+    const t = questionTiming(voice, read, reveal, level.sec);
+    add(`q${n}`, t.length, level.tint, <Question n={n} item={item} level={level} read={read} reveal={reveal} start={t.start} />);
+  };
+  card('teaser', TEASER, C.blue, 'hook', 6, <Teaser />);
+  card('title', HOOK, C.blue, 'title', 24, <Title />);
   let movie = 0;
   let n = 0;
   let bonus = 0;
   LEVELS.forEach((level, r) => {
-    add(level.name, r === 0 ? FIRST_CARD : CARD, level.tint, (
+    card(level.name, r === 0 ? FIRST_CARD : CARD, level.tint, `l${r + 1}_intro`, 12, (
       <>
         <Confetti at={24} x={1280} y={420} />
         <Card art={<Badge text={`${r + 1}`} color={level.tint} />} title={`${level.name} round`} sub={`${level.sec} seconds each`} />
@@ -261,29 +297,37 @@ export const MovieQuiz: React.FC = () => {
     for (let i = 0; i < level.count; i++) {
       movie++;
       n++;
-      add(`q${n}`, level.sec * FPS + REVEAL, level.tint, <Question n={n} item={movie} level={level} />);
+      question(n, movie, level, `q${pad(movie)}_read`, `q${pad(movie)}_reveal`);
       if (BONUS_AFTER.includes(movie)) {
-        add(`bonus-card${bonus}`, BONUS_CARD, BONUS_LEVEL.tint, (
+        card(`bonus-card${bonus}`, BONUS_CARD, BONUS_LEVEL.tint, `b${bonus + 1}_card`, 12, (
           <>
             <Card art={<Badge text="★" color={BONUS_LEVEL.tint} />} title="Bonus game!" sub={BONUS[bonus].name} />
             <Sfx name="impact-soft-1" volume={0.45} />
           </>
         ));
         n++;
-        add(`q${n}`, BONUS_LEVEL.sec * FPS + REVEAL, BONUS_LEVEL.tint, <Question n={n} item={bonus} level={BONUS_LEVEL} />);
+        question(n, bonus, BONUS_LEVEL, `b${bonus + 1}_intro`, `b${bonus + 1}_reveal`);
         bonus++;
       }
     }
     if (r < LEVELS.length - 1) {
-      add(`score${n}`, SCORE, C.blue, <><Card art={<Badge text={`${n}`} color={C.blue} />} title={`How many out of ${n}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /></>);
+      card(`score${n}`, SCORE, C.blue, `score${n}`, 20, <><Card art={<Badge text={`${n}`} color={C.blue} />} title={`How many out of ${n}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /></>);
     }
   });
-  add('outro', OUTRO, C.purple, (
+  const introEnd = TEASER + HOOK + FIRST_CARD;
+  const outro = card('outro', OUTRO, C.purple, 'outro', 45, (
     <>
       {[30, 150, 270, 390].map((f, i) => <Confetti key={f} at={f} x={i % 2 ? 2000 : 560} y={1250} />)}
       <Card art={<Icon size={320} />} title="What's your score?" sub="Comment it and subscribe" />
       <Sfx name="brand-chime-1" />
     </>
   ));
-  return <AbsoluteFill style={{background: '#07070C'}}>{parts}<Watermark since={TEASER + HOOK + FIRST_CARD} until={DURATION - OUTRO} /></AbsoluteFill>;
+  return {parts, duration: at, introEnd, outroStart: at - outro};
+};
+
+export const durationFor = (voice: VoiceLengths) => buildTimeline(voice).duration;
+
+export const MovieQuiz: React.FC<{voice: VoiceLengths}> = ({voice}) => {
+  const {parts, introEnd, outroStart} = buildTimeline(voice);
+  return <AbsoluteFill style={{background: '#07070C'}}>{parts}<Watermark since={introEnd} until={outroStart} /></AbsoluteFill>;
 };

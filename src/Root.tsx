@@ -1,6 +1,21 @@
 import React from 'react';
-import {Composition} from 'remotion';
-import {DURATION, MovieQuiz} from './ny/Movie';
+import {getAudioDurationInSeconds} from '@remotion/media-utils';
+import {Composition, getStaticFiles, staticFile} from 'remotion';
+import {durationFor, MovieQuiz, VoiceLengths} from './ny/Movie';
 import {FPS} from './ny/theme';
 
-export const Root: React.FC = () => <Composition id="MovieQuiz" component={MovieQuiz} durationInFrames={DURATION} fps={FPS} width={2560} height={1440} />;
+/** Measures every clip in public/voiceover, so the video stretches to fit them. */
+const measureVoice = async (): Promise<VoiceLengths> => {
+  const clips = getStaticFiles().filter((f) => /^voiceover\/.+\.(mp3|wav)$/i.test(f.name));
+  const entries = await Promise.all(clips.map(async (f) => [f.name.replace(/^voiceover\/|\.\w+$/g, ''), await getAudioDurationInSeconds(staticFile(f.name))] as const));
+  return Object.fromEntries(entries);
+};
+
+export const Root: React.FC = () => (
+  <Composition id="MovieQuiz" component={MovieQuiz} durationInFrames={durationFor({})} fps={FPS} width={2560} height={1440}
+    defaultProps={{voice: {} as VoiceLengths}}
+    calculateMetadata={async () => {
+      const voice = await measureVoice();
+      return {durationInFrames: durationFor(voice), props: {voice}};
+    }} />
+);

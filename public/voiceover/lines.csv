@@ -1,0 +1,118 @@
+id,text
+hook,Know this one already? … Prove it at thirty-four.
+title,Fifty rounds. Go!
+l1_intro,Easy round!
+q01_read,A free one… probably.
+q01_reveal,Frozen! You're warmed up.
+q02_read,"Childhood, don't fail me now."
+q02_reveal,Toy Story 5!
+q03_read,Deep breath… dive in.
+q03_reveal,Finding Nemo! Got him.
+q04_read,Someone's forgotten something.
+q04_reveal,Home Alone! Count the kids.
+q05_read,Not your typical hero.
+q05_reveal,Shrek! Swamp royalty.
+q06_read,The horizon is calling.
+q06_reveal,Moana! Smooth sailing.
+q07_read,Bow your head for this one.
+hype1,On a streak? Keep it alive.
+q07_reveal,The Lion King! Majestic.
+q08_read,Shortest title of the night.
+q08_reveal,Up! Blink and done.
+q09_read,Quickest answer wins.
+q09_reveal,Cars! Photo finish.
+q10_read,Ten in a row? Show me.
+q10_reveal,Titanic! Unsinkable guessing.
+b1_card,Curveball!
+b1_intro,A boy… a guitar… and the Land of the Dead.
+b1_reveal,Coco. Beautiful.
+q11_read,Tiny chaos incoming.
+q11_reveal,Minions and Monsters!
+q12_read,Still fancy a swim?
+q12_reveal,Jaws! Stay dry.
+q13_read,This one's cooking.
+q13_reveal,Ratatouille! Chef's kiss.
+q14_read,Someone skipped the holiday spirit.
+q14_reveal,How the Grinch Stole Christmas!
+q15_read,Press start.
+q15_reveal,The Super Mario Galaxy Movie!
+score16,Sixteen down. Still perfect?
+l2_intro,Medium. No more freebies.
+q16_read,Trust your senses.
+q16_reveal,Spider-Man: Brand New Day!
+q17_read,Don't… move.
+q17_reveal,Jurassic Park! Now run.
+q18_read,Your letter has arrived.
+q18_reveal,Harry Potter and the Sorcerer's Stone!
+q19_read,One name fills the arena.
+q19_reveal,Michael! Take a bow.
+q20_read,Feel the need to guess?
+q20_reveal,Top Gun! Nailed the landing.
+b2_card,Trick question?
+b2_intro,"Cloudy with a Chance of Meatballs… real film, or fake?"
+b2_reveal,Real! Served in 2009.
+q21_read,The big one. Assemble!
+q21_reveal,Avengers: Doomsday!
+q22_read,Sand. So much sand.
+q22_reveal,Dune: Part Three!
+q23_read,Round one… fight!
+hype2,Halfway! Lock in your score.
+q23_reveal,Mortal Kombat Two!
+q24_read,Extra sugar on this one.
+q24_reveal,Elf! Sweet.
+q25_read,All hands on deck!
+q25_reveal,Pirates of the Caribbean!
+q26_read,Who are you going to guess?
+q26_reveal,Ghostbusters! Zapped it.
+q27_read,Timing is everything.
+q27_reveal,Back to the Future!
+q28_read,Golden opportunity here.
+q28_reveal,Willy Wonka and the Chocolate Factory!
+q29_read,Sharpen that eye for style.
+q29_reveal,The Devil Wears Prada 2!
+q30_read,A small one tags along.
+q30_reveal,The Mandalorian and Grogu!
+b3_card,Finish this!
+b3_intro,How to Train Your… what?
+b3_reveal,Dragon!
+score33,Thirty-three gone. Sweating yet?
+l3_intro,Hard round… this is yours to lose.
+q31_read,I told you we'd meet again.
+q31_reveal,E.T.! Did you call it?
+q32_read,One step at a time.
+q32_reveal,The Wizard of Oz!
+q33_read,"An ordinary man, an extraordinary run."
+q33_reveal,Forrest Gump!
+q34_read,Last call for passengers.
+hype3,Trust your first instinct.
+q34_reveal,The Polar Express! All aboard.
+q35_read,The underdog round.
+q35_reveal,Rocky! Knockout.
+q36_read,Lights out… or are they?
+q36_reveal,Night at the Museum!
+q37_read,The long way home.
+q37_reveal,The Odyssey! Epic.
+q38_read,One mission. No pressure.
+q38_reveal,Project Hail Mary!
+q39_read,Longest title alert.
+q39_reveal,The Hunger Games: Sunrise on the Reaping!
+q40_read,Heroes come in all sizes.
+hype4,Seven more after this.
+q40_reveal,Supergirl!
+b4_card,Scrambled!
+b4_intro,These letters partied too hard. Sort them out!
+b4_reveal,Aladdin!
+q41_read,Find your inner power.
+q41_reveal,Masters of the Universe!
+q42_read,Think you're the greatest?
+q42_reveal,GOAT! Prove it.
+q43_read,Jump to a conclusion.
+q43_reveal,Hoppers! Good leap.
+q44_read,Something big is about to leak.
+q44_reveal,Disclosure Day! Secret's out.
+q45_read,Final movie… make it count.
+q45_reveal,Wuthering Heights!
+b5_card,Your turn!
+b5_intro,Hit pause! What you catch is your first movie of 2027.
+b5_reveal,Tell us yours!
+outro,"Fifty rounds… how many did you get? Comment your score, subscribe, and have a brilliant 2027."

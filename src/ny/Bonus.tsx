@@ -27,10 +27,11 @@ const Big: React.FC<{top: number; size?: number; children: React.ReactNode}> = (
   <div style={{...row, top, textAlign: 'center', fontFamily: DISPLAY, fontSize: size}}>{children}</div>
 );
 
-export const BonusBody: React.FC<{i: number; timer: number}> = ({i, timer}) => {
+/** `start` is the frame the countdown begins; hints are timed from there. */
+export const BonusBody: React.FC<{i: number; start: number; timer: number}> = ({i, start, timer}) => {
   const frame = useCurrentFrame();
-  const done = frame >= timer;
-  const sec = frame / FPS;
+  const done = frame >= start + timer;
+  const sec = Math.max(0, frame - start) / FPS;
   return (
     <>
       <Big top={330} size={130}><span style={{color: C.yellow}}>{BONUS[i].name}</span></Big>

@@ -13,6 +13,7 @@
     "@remotion/cli": "4.0.548",
     "@remotion/fonts": "4.0.548",
     "@remotion/layout-utils": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
     "@remotion/renderer": "4.0.548",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
