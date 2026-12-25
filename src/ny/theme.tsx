@@ -1,8 +1,8 @@
 import React from 'react';
 import {loadFont} from '@remotion/fonts';
-import {AbsoluteFill, Audio, Easing, Sequence, getStaticFiles, interpolate, random, spring, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Sequence, getStaticFiles, interpolate, interpolateColors, random, spring, staticFile, useCurrentFrame} from 'remotion';
 
-for (const weight of ['500', '600', '700']) loadFont({family: 'NYInter', weight, url: staticFile(`kit/fonts/inter-display-latin-${weight}-normal.woff2`)});
+for (const weight of ['400', '500', '600', '700']) loadFont({family: 'NYInter', weight, url: staticFile(`kit/fonts/inter-display-latin-${weight}-normal.woff2`)});
 export const FPS = 60;
 export const FONT = 'NYInter, Inter, sans-serif';
 /** iOS spring: quick, with a small overshoot. */
@@ -15,6 +15,17 @@ export const GOLD = '#FFD60A';
 export const ACCENTS = ['#FF375F', '#30D5C8', '#BF5AF2'];
 const PARTY = [GOLD, '#FF3D81', '#19E3C2', '#A06BFF', '#64D2FF', '#FFFFFF'];
 const CLAMP = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+/** iOS system colour pairs, one set per question in turn: [A from, A to, B from, B to]. */
+export const PALETTES = [
+  ['#FF9F0A', '#FF375F', '#40C8FF', '#5E5CE6'],
+  ['#FF5E7E', '#C644FC', '#3DDC84', '#0A9E9A'],
+  ['#FFB340', '#FF6A00', '#7D7AFF', '#3634A3'],
+  ['#FF6482', '#D70F5B', '#30D5C8', '#0A72E8'],
+  ['#DA8FFF', '#7D2AE8', '#FF8A3D', '#E8364F'],
+  ['#34C759', '#00875A', '#FF5CA8', '#9B3FD4'],
+];
+/** Exit progress (0 to 1) over the last `len` frames before `end`. */
+export const leaving = (frame: number, end: number, len = 18) => interpolate(frame, [end - len, end - 1], [0, 1], {...CLAMP, easing: Easing.in(Easing.cubic)});
 export const findFile = (base: string): string | null =>
   getStaticFiles().find((f) => ['png', 'jpg', 'jpeg', 'webp', 'mp3', 'wav'].some((e) => f.name.toLowerCase() === `${base}.${e}`.toLowerCase()))?.name ?? null;
 export const Sfx: React.FC<{name: string; volume?: number}> = ({name, volume = 0.6}) => <Audio src={staticFile(`kit/sfx/${name}.wav`)} volume={volume} />;
@@ -58,52 +69,74 @@ export const Confetti: React.FC<{x: number; y: number; seed: string; count?: num
   );
 };
 
-/** Wallpaper: large soft colour fields drifting slowly, tinted by the round. */
-export const Background: React.FC<{accent: string}> = ({accent}) => {
+/** Wallpaper: soft colour fields drifting slowly. Colours cross-fade from the previous scene. */
+export const Background: React.FC<{from: string[]; to: string[]; since: number}> = ({from, to, since}) => {
   const frame = useCurrentFrame();
-  const blob = (i: number, color: string, x: number, y: number, s: number) => (
-    <div style={{position: 'absolute', left: x - s / 2 + Math.sin(frame / 240 + i * 2) * 180, top: y - s / 2 + Math.cos(frame / 300 + i) * 140,
-      width: s, height: s, borderRadius: '50%', background: `radial-gradient(closest-side, ${color}, transparent)`}} />
+  const mix = (i: number) => interpolateColors(frame - since, [0, 45], [from[i], to[i]]);
+  const blob = (i: number, color: string, x: number, y: number, size: number, opacity: number) => (
+    <div style={{position: 'absolute', left: x - size / 2 + Math.sin(frame / 210 + i * 2) * 220, top: y - size / 2 + Math.cos(frame / 260 + i) * 170,
+      width: size, height: size, borderRadius: '50%', opacity, background: `radial-gradient(closest-side, ${color}, transparent)`}} />
   );
   return (
-    <AbsoluteFill style={{background: '#0B0826', overflow: 'hidden'}}>
-      {blob(0, `${accent}aa`, 300, 100, 2000)}
-      {blob(1, '#0A84FF80', 2300, 1300, 1900)}
-      {blob(2, '#5E5CE680', 1500, 200, 1600)}
+    <AbsoluteFill style={{background: '#080714', overflow: 'hidden'}}>
+      {blob(0, mix(0), 250, 150, 2100, 0.62)}
+      {blob(1, mix(1), 900, 1500, 1700, 0.45)}
+      {blob(2, mix(2), 2350, 1250, 2100, 0.55)}
+      {blob(3, mix(3), 1800, 0, 1600, 0.5)}
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.5) 100%)'}} />
     </AbsoluteFill>
   );
 };
 
-/** Centred large title, iOS style: each line rises into place in turn. */
-export const Title: React.FC<{top: string; main: string; bottom: string; accent: string}> = ({top, main, bottom, accent}) => {
+/** Large title, iOS style: the words come into focus one after another, then the screen recedes. */
+export const Title: React.FC<{top: string; main: string; bottom: string; accent: string; length: number; step?: number}> = ({top, main, bottom, accent, length, step}) => {
   const frame = useCurrentFrame();
+  const out = leaving(frame, length);
   const rise = (delay: number): React.CSSProperties => {
-    const s = pop(frame - delay);
-    return {opacity: Math.min(1, s), transform: `translateY(${(1 - s) * 80}px)`};
+    const k = pop(frame - delay);
+    return {opacity: Math.min(1, Math.max(0, k)), transform: `translateY(${(1 - k) * 70}px)`, filter: k < 0.98 ? `blur(${Math.max(0, 1 - k) * 24}px)` : undefined};
   };
+  const words = main.split(' ');
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', color: 'white', fontFamily: FONT, textAlign: 'center'}}>
-      <div style={{...rise(0), ...GLASS, fontSize: 60, fontWeight: 600, padding: '24px 56px', borderRadius: 100}}>{top}</div>
-      <div style={{...rise(6), fontSize: 190, lineHeight: 1.08, fontWeight: 700, letterSpacing: '-0.035em', margin: '56px 180px', textShadow: `0 20px 80px ${accent}88`}}>{main}</div>
-      <div style={{...rise(12), fontSize: 68, fontWeight: 500, opacity: 0.75 * Math.min(1, pop(frame - 12))}}>{bottom}</div>
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', color: 'white', fontFamily: FONT, textAlign: 'center',
+      opacity: 1 - out, transform: `scale(${1 - out * 0.06})`}}>
+      <div style={{...rise(0), ...GLASS, fontSize: 56, fontWeight: 600, padding: '22px 56px', borderRadius: 100}}>{top}</div>
+      <div style={{fontSize: 210, lineHeight: 1.05, fontWeight: 700, letterSpacing: '-0.04em', margin: '60px 150px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 50}}>
+        {words.map((word, i) => <span key={i} style={{...rise(6 + i * 5), textShadow: `0 20px 90px ${accent}99`}}>{word}</span>)}
+      </div>
+      <div style={{...rise(10 + words.length * 5), fontSize: 68, fontWeight: 500, color: 'rgba(235,235,245,0.75)'}}>{bottom}</div>
+      {step ? (
+        <div style={{...rise(14 + words.length * 5), display: 'flex', gap: 20, marginTop: 80}}>
+          {[1, 2, 3].map((i) => <div key={i} style={{width: i === step ? 180 : 60, height: 16, borderRadius: 8, background: i <= step ? 'white' : 'rgba(255,255,255,0.22)'}} />)}
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };
 
-/** 2026 rolls over to 2027 like an iOS picker wheel. */
-export const YearFlip: React.FC = () => {
+/** An iOS picker wheel that spins through the years and settles on 2027. */
+export const YearFlip: React.FC<{length: number}> = ({length}) => {
   const frame = useCurrentFrame();
-  const s = pop(frame - 40);
+  const at = 2021 + 6 * spring({frame: frame - 8, fps: FPS, config: {damping: 17, stiffness: 55, mass: 1}});
+  const out = leaving(frame, length);
+  const landed = interpolate(frame, [62, 80], [0, 1], CLAMP);
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', fontFamily: FONT, color: 'white'}}>
-      <Firework x={420} y={450} at={50} color="#FF375F" size={360} />
-      <Firework x={2140} y={450} at={56} color="#30D5C8" size={360} />
-      <div style={{...GLASS, width: 1300, height: 600, borderRadius: 140, display: 'flex', justifyContent: 'center', overflow: 'hidden', fontSize: 440, fontWeight: 700,
-        lineHeight: '600px', letterSpacing: '-0.04em', transform: `scale(${0.85 + 0.15 * pop(frame)})`}}>
-        <span>202</span>
-        <span style={{display: 'flex', flexDirection: 'column', height: 600, transform: `translateY(${-600 * s}px)`}}><span>6</span><span style={{color: GOLD}}>7</span></span>
-      </div>
-      <Sequence from={45}><Sfx name="brand-chime-1" /></Sequence>
+    <AbsoluteFill style={{fontFamily: FONT, color: 'white', opacity: 1 - out, transform: `scale(${1 + out * 0.12})`}}>
+      <Firework x={420} y={720} at={66} color="#FF375F" size={380} />
+      <Firework x={2140} y={720} at={72} color="#30D5C8" size={380} />
+      <div style={{...GLASS, position: 'absolute', left: 680, top: 545, width: 1200, height: 350, borderRadius: 100}} />
+      {Array.from({length: 11}, (_, i) => 2021 + i).map((year) => {
+        const d = year - at;
+        if (Math.abs(d) > 2.6) return null;
+        const near = Math.max(0, 1 - Math.abs(d));
+        return (
+          <div key={year} style={{position: 'absolute', width: '100%', top: 720 - 200 + Math.sin(d * 0.55) * 620, height: 400, lineHeight: '400px', textAlign: 'center',
+            fontSize: 320, fontWeight: 700, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', opacity: 0.18 + 0.82 * near - Math.max(0, Math.abs(d) - 2) * 0.3,
+            transform: `perspective(1800px) rotateX(${-d * 30}deg) scale(${1 - Math.abs(d) * 0.1})`,
+            color: year === 2027 ? interpolateColors(landed, [0, 1], ['#FFFFFF', GOLD]) : 'white'}}>{year}</div>
+        );
+      })}
+      <Sequence from={55}><Sfx name="brand-chime-1" /></Sequence>
     </AbsoluteFill>
   );
 };
