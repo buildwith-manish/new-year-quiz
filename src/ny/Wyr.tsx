@@ -1,7 +1,7 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import episode from '../../episodes/new-year.json';
-import {ACCENTS, Background, Confetti, FONT, FPS, Firework, FireworkTransition, GOLD, Sfx, Title, YearFlip, findFile} from './theme';
+import {ACCENTS, Background, Confetti, FONT, FPS, Firework, GLASS, GOLD, Sfx, Title, YearFlip, findFile, pop} from './theme';
 import {Watermark} from './Watermark';
 
 const TEASER = 3 * FPS;
@@ -16,96 +16,86 @@ export const DURATION = TEASER + FLIP + HOOK + 3 * CARD + episode.questions.leng
 const TEASER_N = 42; // Robot Helper vs Pet Dragon
 const CLAMP = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
+const TINTS = {A: ['#FF9F0A', '#FF375F'], B: ['#64D2FF', '#5E5CE6']} as const;
+
 /** How lit a card is (0 to 1). The light swaps sides, twice as fast in the last 3 s, then both light up at zero. */
 const spotlight = (frame: number, side: 'A' | 'B') => {
   if (frame >= TIMER) return 1;
   const slow = TIMER - 3 * FPS;
   const beat = Math.min(frame, slow) / (0.75 * FPS) + Math.max(0, frame - slow) / (0.375 * FPS);
   const a = 0.5 + 0.5 * Math.max(-1, Math.min(1, 3 * Math.cos(Math.PI * beat)));
-  return (side === 'A' ? a : 1 - a) * interpolate(frame, [30, 54], [0, 1], CLAMP);
+  const lit = side === 'A' ? a : 1 - a;
+  return interpolate(frame, [30, 54], [0.75, lit], CLAMP);
 };
 
-const Option: React.FC<{n: number; side: 'A' | 'B'; label: string; accent: string; lit: number; size?: number}> = ({n, side, label, accent, lit, size = 1}) => {
+/** A full-bleed widget card. With no image yet, the choice itself fills the card. */
+const Option: React.FC<{n: number; side: 'A' | 'B'; label: string; lit: number}> = ({n, side, label, lit}) => {
   const frame = useCurrentFrame();
-  const enter = spring({frame, fps: FPS, config: {damping: 14, mass: 0.8}});
-  const since = frame - TIMER;
-  const bounce = since > 0 ? Math.abs(Math.sin(since / 9)) * Math.exp(-since / 30) : 0;
-  const float = frame < TIMER ? Math.sin(frame / 28 + (side === 'A' ? 0 : Math.PI)) * 14 * interpolate(frame, [TIMER - 30, TIMER], [1, 0], CLAMP) : 0;
-  const dir = side === 'A' ? -1 : 1;
-  const id = `${String(n).padStart(2, '0')}${side}`;
-  const file = findFile(`newyear/${id}`);
+  const enter = pop(frame - (side === 'A' ? 0 : 6));
+  const file = findFile(`newyear/${String(n).padStart(2, '0')}${side}`);
+  const [from, to] = TINTS[side];
   return (
-    <div style={{position: 'absolute', top: 230, left: side === 'A' ? 120 : 1400, width: 1040, height: 990, borderRadius: 64, boxSizing: 'border-box',
-      background: '#17103f', border: `10px solid ${lit > 0.5 ? GOLD : accent}`,
-      boxShadow: `0 0 ${30 + 80 * lit}px ${lit > 0.5 ? GOLD : accent}${lit > 0.5 ? 'cc' : '66'}, 0 30px 60px rgba(0,0,0,0.5)`,
-      transform: `translate(${(1 - enter) * dir * 1400}px, ${-bounce * 40}px) scale(${size * (1 + 0.022 * lit + bounce * 0.012)})`,
-      display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-      <div style={{width: 760, height: 760, marginTop: 36, transform: `translateY(${float}px)`}}>
-        {file ? (
-          <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'cover', borderRadius: 48}} />
-        ) : (
-          <div style={{width: '100%', height: '100%', borderRadius: 48, background: `${accent}3d`, fontSize: 80, fontWeight: 700,
-            display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{`${id}.png`}</div>
-        )}
-      </div>
-      <div style={{flex: 1, display: 'flex', alignItems: 'center', fontSize: label.length > 17 ? 76 : 90, fontWeight: 700, textAlign: 'center'}}>{label}</div>
+    <div style={{position: 'absolute', top: 280, left: side === 'A' ? 100 : 1310, width: 1150, height: 1070, borderRadius: 96, overflow: 'hidden',
+      background: `linear-gradient(150deg, ${from}, ${to})`, opacity: Math.min(1, enter),
+      boxShadow: `0 ${30 + 30 * lit}px ${60 + 80 * lit}px ${to}${lit > 0.5 ? 'aa' : '44'}, inset 0 3px 2px rgba(255,255,255,0.5)`,
+      transform: `translateY(${(1 - enter) * 260 - 24 * lit}px) scale(${0.97 + 0.035 * lit})`, filter: `brightness(${0.68 + 0.32 * lit})`}}>
+      {file ? (
+        <>
+          <Img src={staticFile(file)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1 + Math.min(frame, TIMER) / TIMER * 0.06})`}} />
+          <div style={{...GLASS, background: 'rgba(12,10,32,0.45)', position: 'absolute', left: 36, right: 36, bottom: 36, borderRadius: 64,
+            padding: '44px 40px', textAlign: 'center', fontSize: label.length > 17 ? 82 : 98, fontWeight: 700}}>{label}</div>
+        </>
+      ) : (
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 70px', fontSize: 170, lineHeight: 1.08,
+          fontWeight: 700, letterSpacing: '-0.03em', textShadow: '0 10px 40px rgba(0,0,0,0.25)'}}>{label}</AbsoluteFill>
+      )}
+      <div style={{...GLASS, position: 'absolute', top: 40, left: 40, width: 110, height: 110, borderRadius: 55, fontSize: 60, fontWeight: 700,
+        display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{side}</div>
     </div>
   );
 };
 
-const OrBadge: React.FC<{accent: string}> = ({accent}) => {
-  const frame = useCurrentFrame();
-  const pop = spring({frame: frame - 14, fps: FPS, config: {damping: 10}});
-  return (
-    <div style={{position: 'absolute', top: 430, left: 1190, width: 180, height: 180, borderRadius: 90, boxSizing: 'border-box', background: accent,
-      border: '8px solid white', boxShadow: `0 0 ${60 + 25 * Math.sin(frame / 12)}px 12px ${accent}`, transform: `scale(${pop})`,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 72, fontWeight: 700, color: '#12082e'}}>OR</div>
-  );
-};
+const OrBadge: React.FC = () => (
+  <div style={{position: 'absolute', top: 715, left: 1180, width: 200, height: 200, borderRadius: 100, background: 'white', color: '#1C1C1E',
+    boxShadow: '0 24px 70px rgba(0,0,0,0.45)', transform: `scale(${pop(useCurrentFrame() - 16)})`,
+    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80, fontWeight: 700}}>or</div>
+);
 
-/** Gold countdown ring. On the midnight question it becomes a clock whose hand lands on 12 at zero. */
-const Timer: React.FC<{clock: boolean}> = ({clock}) => {
+/** A Dynamic Island that holds the question count and countdown, then widens to say pick now. */
+const Island: React.FC<{n: number; title: string; finale: boolean}> = ({n, title, finale}) => {
   const frame = useCurrentFrame();
   const done = frame >= TIMER;
   const left = Math.max(0, Math.ceil((TIMER - frame) / FPS));
-  const progress = interpolate(frame, [0, TIMER], [0, 1], CLAMP);
   const urgent = !done && left <= 3;
-  const pulse = urgent ? 1 + 0.12 * Math.exp(-((frame % FPS) / 14)) : 1;
-  const around = 2 * Math.PI * 92;
+  const open = pop(frame - TIMER);
+  const beat = urgent ? 1 + 0.14 * Math.exp(-((frame % FPS) / 12)) : 1;
+  const color = urgent ? '#FF453A' : finale ? GOLD : '#30D158';
+  const around = 2 * Math.PI * 62;
+  const width = interpolate(open, [0, 1], [1240, finale ? 1560 : 1380]);
   return (
-    <div style={{position: 'absolute', top: 750, left: 1170, width: 220, height: 220, transform: `scale(${pulse * (clock ? 1.35 : 1)})`}}>
-      <svg width={220} height={220} viewBox="0 0 220 220" style={{filter: `drop-shadow(0 0 ${urgent ? 28 : 12}px ${GOLD})`}}>
-        <circle cx={110} cy={110} r={92} fill={done && !clock ? GOLD : '#12082e'} stroke="rgba(255,214,10,0.22)" strokeWidth={18} />
-        <circle cx={110} cy={110} r={92} fill="none" stroke={GOLD} strokeWidth={18} strokeLinecap="round" transform="rotate(-90 110 110)"
-          strokeDasharray={around} strokeDashoffset={done ? 0 : around * progress} />
-        {clock ? (
-          <>
-            {Array.from({length: 12}, (_, i) => (
-              <line key={i} x1={110} y1={34} x2={110} y2={i ? 44 : 54} stroke="white" strokeWidth={i ? 4 : 9} transform={`rotate(${i * 30} 110 110)`} />
-            ))}
-            <line x1={110} y1={110} x2={110} y2={40} stroke={GOLD} strokeWidth={10} strokeLinecap="round" transform={`rotate(${progress * 360} 110 110)`} />
-            <circle cx={110} cy={110} r={12} fill="white" />
-          </>
-        ) : null}
-      </svg>
-      {clock ? null : (
-        <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700,
-          fontSize: 100, color: done ? '#12082e' : GOLD}}>{left}</div>
-      )}
-    </div>
-  );
-};
-
-/** Big callout under the cards: PICK! at zero, with a 3-2-1 before it on the midnight question. */
-const Callout: React.FC<{countdown: boolean}> = ({countdown}) => {
-  const frame = useCurrentFrame();
-  const left = Math.ceil((TIMER - frame) / FPS);
-  if (left > (countdown ? 3 : 0) && frame < TIMER) return null;
-  const since = frame < TIMER ? frame % FPS : frame - TIMER;
-  const pop = spring({frame: since, fps: FPS, config: {damping: 10}});
-  return (
-    <div style={{position: 'absolute', top: 1240, width: '100%', height: 150, textAlign: 'center', lineHeight: '150px', fontSize: 140, fontWeight: 700,
-      color: GOLD, textShadow: `0 0 50px ${GOLD}`, transform: `scale(${0.5 + 0.5 * pop})`}}>{frame < TIMER ? left : 'PICK!'}</div>
+    <>
+      <div style={{position: 'absolute', top: 60, left: 1280 - width / 2, width, height: 168, borderRadius: 84, background: '#000',
+        boxShadow: `0 24px 60px rgba(0,0,0,0.4), 0 0 ${done ? 90 : 0}px ${GOLD}99`, transform: `scale(${0.9 + 0.1 * pop(frame)})`,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px 0 70px', boxSizing: 'border-box'}}>
+        <div style={{width: 210, fontSize: 52, fontWeight: 600, color: '#8E8E93'}}>{n} of {episode.questions.length}</div>
+        <div style={{fontSize: 70, fontWeight: 700, whiteSpace: 'nowrap', color: done ? GOLD : 'white'}}>
+          {done ? (finale ? 'Happy New Year 2027!' : 'Pick now!') : title}
+        </div>
+        <div style={{width: 210, display: 'flex', justifyContent: 'flex-end'}}>
+          <div style={{position: 'relative', width: 140, height: 140, transform: `scale(${beat})`}}>
+            <svg width={140} height={140}>
+              <circle cx={70} cy={70} r={62} fill="none" stroke={`${color}33`} strokeWidth={14} />
+              <circle cx={70} cy={70} r={62} fill="none" stroke={color} strokeWidth={14} strokeLinecap="round" transform="rotate(-90 70 70)"
+                strokeDasharray={around} strokeDashoffset={done ? 0 : around * (frame / TIMER)} />
+            </svg>
+            <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', fontSize: 70, fontWeight: 700, color}}>{done ? '\u2713' : left}</AbsoluteFill>
+          </div>
+        </div>
+      </div>
+      <div style={{position: 'absolute', top: 1392, left: 1030, width: 500, height: 12, borderRadius: 6, background: 'rgba(255,255,255,0.18)'}}>
+        <div style={{width: `${(n / episode.questions.length) * 100}%`, height: '100%', borderRadius: 6, background: 'white'}} />
+      </div>
+    </>
   );
 };
 
@@ -122,34 +112,24 @@ const FinaleFireworks: React.FC = () => (
   </>
 );
 
-const Header: React.FC<{title: string; count?: string; gold?: boolean}> = ({title, count, gold}) => (
-  <>
-    <div style={{position: 'absolute', top: 70, width: '100%', textAlign: 'center', fontSize: gold ? 100 : 80, lineHeight: '110px', fontWeight: 700,
-      color: gold ? GOLD : 'white', textShadow: gold ? `0 0 50px ${GOLD}` : '0 6px 0 rgba(0,0,0,0.4)'}}>{title}</div>
-    {count ? <div style={{position: 'absolute', top: 92, left: 120, fontSize: 56, fontWeight: 600}}>{count}</div> : null}
-  </>
-);
-
 const Teaser: React.FC = () => {
   const q = episode.questions[TEASER_N - 1];
-  const accent = ACCENTS[0];
   return (
     <AbsoluteFill style={{fontFamily: FONT, color: 'white'}}>
-      <Header title="Which would you pick?" />
-      <Option n={q.n} side="A" label={q.a} accent={accent} lit={0} />
-      <Option n={q.n} side="B" label={q.b} accent={accent} lit={0} />
-      <OrBadge accent={accent} />
+      <div style={{position: 'absolute', top: 80, width: '100%', textAlign: 'center', fontSize: 110, fontWeight: 700, letterSpacing: '-0.025em'}}>Which would you pick?</div>
+      <Option n={q.n} side="A" label={q.a} lit={1} />
+      <Option n={q.n} side="B" label={q.b} lit={1} />
+      <OrBadge />
       <Sfx name="whoosh-fast-2" />
       <Sequence from={20}><Sfx name="pop-1" /></Sequence>
     </AbsoluteFill>
   );
 };
 
-const Question: React.FC<{n: number; a: string; b: string; accent: string}> = ({n, a, b, accent}) => {
+const Question: React.FC<{n: number; a: string; b: string}> = ({n, a, b}) => {
   const frame = useCurrentFrame();
   const voice = findFile(`voiceover/q${String(n).padStart(2, '0')}`);
   const finale = n === episode.questions.length;
-  const midnight = finale && frame >= TIMER;
   return (
     <AbsoluteFill style={{fontFamily: FONT, color: 'white'}}>
       {/* Effects are drawn first, so the cards and text always sit on top of them. */}
@@ -159,12 +139,10 @@ const Question: React.FC<{n: number; a: string; b: string; accent: string}> = ({
         <Confetti x={2500} y={1300} seed={`r${n}`} count={45} />
       </Sequence>
       {finale ? <FinaleFireworks /> : null}
-      <Header title={midnight ? 'Happy New Year 2027!' : finale ? 'Midnight Question!' : 'Would You Rather?'} count={`${n} / ${episode.questions.length}`} gold={midnight} />
-      <Option n={n} side="A" label={a} accent={accent} lit={spotlight(frame, 'A')} size={finale ? 0.86 : 1} />
-      <Option n={n} side="B" label={b} accent={accent} lit={spotlight(frame, 'B')} size={finale ? 0.86 : 1} />
-      <OrBadge accent={accent} />
-      <Timer clock={finale} />
-      <Callout countdown={finale} />
+      <Option n={n} side="A" label={a} lit={spotlight(frame, 'A')} />
+      <Option n={n} side="B" label={b} lit={spotlight(frame, 'B')} />
+      <OrBadge />
+      <Island n={n} title={finale ? 'Midnight question' : 'Would you rather?'} finale={finale} />
       <Sequence durationInFrames={FPS}><Sfx name="pop-1" /></Sequence>
       {[3, 2, 1].map((s) => (
         <Sequence key={s} from={TIMER - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>
@@ -191,8 +169,8 @@ export const NewYearVideo: React.FC = () => {
   add('hook', HOOK, <><Title top="Play with your family!" main={episode.title} bottom={episode.subtitle} accent={ACCENTS[0]} /><Sfx name="brand-chime-1" /></>);
   episode.rounds.forEach((round, r) => {
     const accent = ACCENTS[r];
-    add(`round${r}`, CARD, <><FireworkTransition accent={accent} /><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" accent={accent} /><Sfx name="impact-soft-1" /></>, accent);
-    episode.questions.slice(r * ROUND_SIZE, (r + 1) * ROUND_SIZE).forEach((q) => add(`q${q.n}`, QUESTION, <Question n={q.n} a={q.a} b={q.b} accent={accent} />, accent));
+    add(`round${r}`, CARD, <><Sfx name="whoosh-fast-1" /><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" accent={accent} /><Sfx name="impact-soft-1" /></>, accent);
+    episode.questions.slice(r * ROUND_SIZE, (r + 1) * ROUND_SIZE).forEach((q) => add(`q${q.n}`, QUESTION, <Question n={q.n} a={q.a} b={q.b} />, accent));
   });
   add('outro', OUTRO, (
     <>
