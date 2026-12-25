@@ -8,7 +8,7 @@ import {Watermark} from './Watermark';
 const LEVELS = [
   {name: 'Easy', sec: 6, tint: C.green, count: 15},
   {name: 'Medium', sec: 7, tint: C.orange, count: 15},
-  {name: 'Hard', sec: 10, tint: C.red, count: 15},
+  {name: 'Hard', sec: 8, tint: C.red, count: 15},
 ];
 /** One bonus game follows each of these movie questions; the last one is the finale. */
 const BONUS_AFTER = [10, 20, 30, 40, 45];
@@ -30,7 +30,7 @@ const SCORE = 3 * FPS;
 /** The clue set shown in the cold open (its answer is not revealed there). */
 const TEASER_SET = 31;
 /** Seconds after the start of a Hard question at which clues A, B and C flip over. */
-const HARD_CLUES = [0, 3, 6];
+const HARD_CLUES = [0, 2, 4];
 export const DURATION = FIRST_CARD - CARD + TEASER + HOOK + OUTRO + (LEVELS.length - 1) * SCORE + LEVELS.reduce((t, l) => t + CARD + l.count * (l.sec * FPS + REVEAL), 0) + BONUS_AFTER.length * (BONUS_CARD + BONUS_LEVEL.sec * FPS + REVEAL);
 const pad = (n: number) => String(n).padStart(2, '0');
 const center: React.CSSProperties = {display: 'flex', alignItems: 'center', justifyContent: 'center'};
