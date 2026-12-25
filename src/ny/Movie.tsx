@@ -151,6 +151,21 @@ const questionTiming = (voice: VoiceLengths, read: string, reveal: string, sec: 
   return {start, end, length: end + after};
 };
 
+/** Background music level: in the gaps, and while a voice clip is playing. */
+const MUSIC = 0.13;
+const MUSIC_UNDER_VOICE = 0.06;
+/** Frames the music takes to dip before a clip and to come back after it. */
+const DUCK = 20;
+
+/** Loops public/music/background.mp3 quietly under the whole video, dipping while the voice speaks. */
+const Music: React.FC<{spans: [number, number][]; duration: number}> = ({spans, duration}) => (
+  <Audio src={staticFile('music/background.mp3')} loop loopVolumeCurveBehavior="extend" volume={(f) => {
+    const away = spans.reduce((d, [a, b]) => Math.min(d, Math.max(a - f, f - b, 0)), DUCK);
+    const level = MUSIC_UNDER_VOICE + (MUSIC - MUSIC_UNDER_VOICE) * (away / DUCK);
+    return level * interpolate(f, [0, FPS, duration - 2 * FPS, duration], [0, 1, 1, 0], CLAMP);
+  }} />
+);
+
 /** n is the position in the video; item is the movie number, or the bonus game index. */
 const Question: React.FC<{n: number; item: number; level: Level; read: string; reveal: string; start: number}> = ({n, item, level, read, reveal, start}) => {
   const frame = useCurrentFrame();
@@ -259,6 +274,11 @@ const Badge: React.FC<{text: string; color: string}> = ({text, color}) => (
 const buildTimeline = (voice: VoiceLengths) => {
   let at = 0;
   const parts: React.ReactNode[] = [];
+  /** [first, last] frame of every voice clip, so the music can dip under it. */
+  const spans: [number, number][] = [];
+  const speak = (clip: string, from: number) => {
+    if (voice[clip]) spans.push([from, from + Math.ceil(voice[clip] * FPS)]);
+  };
   const add = (key: string, length: number, tint: string, node: React.ReactNode) => {
     // Each screen stays for PUSH extra frames underneath the one sliding over it.
     parts.push(
@@ -274,11 +294,15 @@ const buildTimeline = (voice: VoiceLengths) => {
   /** A title card that lasts at least `min` frames, longer if its clip needs it. */
   const card = (key: string, min: number, tint: string, clip: string, clipAt: number, node: React.ReactNode) => {
     const length = voice[clip] ? Math.max(min, clipAt + Math.ceil(voice[clip] * FPS) + VOICE_PAD) : min;
+    speak(clip, at + clipAt);
     add(key, length, tint, <>{node}<Voice id={clip} at={clipAt} /></>);
     return length;
   };
   const question = (n: number, item: number, level: Level, read: string, reveal: string) => {
     const t = questionTiming(voice, read, reveal, level.sec);
+    speak(read, at + READ_AT);
+    if (level.name !== 'Bonus' && HYPE[item]) speak(HYPE[item], at + t.start + FPS / 2);
+    speak(reveal, at + t.end + REVEAL_VOICE_AT);
     add(`q${n}`, t.length, level.tint, <Question n={n} item={item} level={level} read={read} reveal={reveal} start={t.start} />);
   };
   card('teaser', TEASER, C.blue, 'hook', 6, <Teaser />);
@@ -322,12 +346,12 @@ const buildTimeline = (voice: VoiceLengths) => {
       <Sfx name="brand-chime-1" />
     </>
   ));
-  return {parts, duration: at, introEnd, outroStart: at - outro};
+  return {parts, spans, duration: at, introEnd, outroStart: at - outro};
 };
 
 export const durationFor = (voice: VoiceLengths) => buildTimeline(voice).duration;
 
 export const MovieQuiz: React.FC<{voice: VoiceLengths}> = ({voice}) => {
-  const {parts, introEnd, outroStart} = buildTimeline(voice);
-  return <AbsoluteFill style={{background: '#07070C'}}>{parts}<Watermark since={introEnd} until={outroStart} /></AbsoluteFill>;
+  const {parts, spans, duration, introEnd, outroStart} = buildTimeline(voice);
+  return <AbsoluteFill style={{background: '#07070C'}}><Music spans={spans} duration={duration} />{parts}<Watermark since={introEnd} until={outroStart} /></AbsoluteFill>;
 };

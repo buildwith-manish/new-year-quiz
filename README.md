@@ -15,3 +15,7 @@ Nothing else to set up: clip lengths are measured at render time.
 - Bonus games (`bN_intro`, `bN_reveal`) work the same way. Title cards also stretch to fit their clip.
 - `hype1`-`hype4` play during the countdown. Missing clips are skipped.
 Would You Rather is on branch `would-you-rather-2`.
+
+## Music
+
+`public/music/background.mp3` loops under the whole video and dips while the voice speaks. Levels are `MUSIC` and `MUSIC_UNDER_VOICE` in `src/ny/Movie.tsx`.
