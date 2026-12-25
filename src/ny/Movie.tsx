@@ -128,12 +128,6 @@ const Answer: React.FC<{title: string; at: number}> = ({title, at}) => {
   );
 };
 
-/** Plays public/voiceover/<name>.mp3 from frame `at`, if the file exists. */
-const Voice: React.FC<{name: string; at: number}> = ({name, at}) => {
-  const file = findFile(`voiceover/${name}`);
-  return file ? <Sequence from={at}><Audio src={staticFile(file)} /></Sequence> : null;
-};
-
 /** n is the position in the video; item is the movie number, or the bonus game index. */
 const Question: React.FC<{n: number; item: number; level: Level}> = ({n, item, level}) => {
   const frame = useCurrentFrame();
@@ -141,6 +135,7 @@ const Question: React.FC<{n: number; item: number; level: Level}> = ({n, item, l
   const id = pad(item);
   const punch = useSpring(timer, 11);
   const bonus = level.name === 'Bonus' ? item : -1;
+  const voice = bonus >= 0 ? null : findFile(`voiceover/q${id}`);
   return (
     <AbsoluteFill>
       <Header n={n} level={level} />
@@ -153,8 +148,7 @@ const Question: React.FC<{n: number; item: number; level: Level}> = ({n, item, l
       </AbsoluteFill>
       {[3, 2, 1].map((s) => <Sequence key={s} from={timer - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>)}
       <Sequence from={timer}><Sfx name="chime-success-1" volume={0.5} /></Sequence>
-      {bonus >= 0 ? <Voice name={`bonus${bonus + 1}-ask`} at={30} /> : null}
-      <Voice name={bonus >= 0 ? `bonus${bonus + 1}-answer` : `q${id}`} at={timer + 15} />
+      {voice ? <Sequence from={timer}><Audio src={staticFile(voice)} /></Sequence> : null}
     </AbsoluteFill>
   );
 };
@@ -251,8 +245,8 @@ export const MovieQuiz: React.FC = () => {
     );
     at += length;
   };
-  add('teaser', TEASER, C.blue, <><Teaser /><Voice name="teaser" at={6} /></>);
-  add('hook', HOOK, C.blue, <><Title /><Voice name="hook" at={24} /></>);
+  add('teaser', TEASER, C.blue, <Teaser />);
+  add('hook', HOOK, C.blue, <Title />);
   let movie = 0;
   let n = 0;
   let bonus = 0;
@@ -262,7 +256,6 @@ export const MovieQuiz: React.FC = () => {
         <Confetti at={24} x={1280} y={420} />
         <Card art={<Badge text={`${r + 1}`} color={level.tint} />} title={`${level.name} round`} sub={`${level.sec} seconds each`} />
         <Sfx name="impact-soft-1" volume={0.45} />
-        <Voice name={`round${r + 1}`} at={12} />
       </>
     ));
     for (let i = 0; i < level.count; i++) {
@@ -274,7 +267,6 @@ export const MovieQuiz: React.FC = () => {
           <>
             <Card art={<Badge text="★" color={BONUS_LEVEL.tint} />} title="Bonus game!" sub={BONUS[bonus].name} />
             <Sfx name="impact-soft-1" volume={0.45} />
-            <Voice name="bonus-card" at={12} />
           </>
         ));
         n++;
@@ -283,7 +275,7 @@ export const MovieQuiz: React.FC = () => {
       }
     }
     if (r < LEVELS.length - 1) {
-      add(`score${n}`, SCORE, C.blue, <><Card art={<Badge text={`${n}`} color={C.blue} />} title={`How many out of ${n}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /><Voice name={`score${n}`} at={20} /></>);
+      add(`score${n}`, SCORE, C.blue, <><Card art={<Badge text={`${n}`} color={C.blue} />} title={`How many out of ${n}?`} sub="Keep counting" /><Sfx name="brand-chime-2" /></>);
     }
   });
   add('outro', OUTRO, C.purple, (
@@ -291,7 +283,6 @@ export const MovieQuiz: React.FC = () => {
       {[30, 150, 270, 390].map((f, i) => <Confetti key={f} at={f} x={i % 2 ? 2000 : 560} y={1250} />)}
       <Card art={<Icon size={320} />} title="What's your score?" sub="Comment it and subscribe" />
       <Sfx name="brand-chime-1" />
-      <Voice name="outro" at={45} />
     </>
   ));
   return <AbsoluteFill style={{background: '#07070C'}}>{parts}<Watermark since={TEASER + HOOK + FIRST_CARD} until={DURATION - OUTRO} /></AbsoluteFill>;

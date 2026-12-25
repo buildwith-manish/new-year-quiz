@@ -4,5 +4,5 @@
 2. `npm ci && npm run studio` to preview.
 3. Actions > Render video (chunked): composition `MovieQuiz`, preset `final-4k`.
 
-Voiceover (intro, round cards, answers, bonus games, outro) is in `public/voiceover/`. Edit lines and rebuild with `scripts/voiceover.py`.
+Optional voiceover (answer reveal): `public/voiceover/q01.mp3` ...
 Would You Rather is on branch `would-you-rather-2`.
