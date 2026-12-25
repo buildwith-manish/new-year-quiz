@@ -1,0 +1,20 @@
+public/newyear/37B.png
+Create an image of exactly twelve small glowing stars evenly spaced in a circle like the hours on a clock face, count of stars must be 12. Glossy iOS-style 3D illustration, smooth rounded shapes, soft studio lighting, rich vivid colors, soft pastel gradient background, whole circle in the upper two thirds, square 1:1, 2048x2048, ultra sharp. No text, no logos, no watermark.
+
+public/bonus/zoom1.png
+Create an image of a whole pineapple with its leafy crown, large and centered, filling most of the frame, rich surface texture. Glossy iOS-style 3D illustration, smooth rounded shapes, soft studio lighting, rich vivid colors, soft pastel gradient background, square 1:1, 2048x2048, ultra sharp. No text, no logos, no watermark.
+
+public/bonus/zoom2.png
+Create an image of a single brown pinecone, large and centered, filling most of the frame, rich surface texture. Glossy iOS-style 3D illustration, smooth rounded shapes, soft studio lighting, rich vivid colors, soft pastel gradient background, square 1:1, 2048x2048, ultra sharp. No text, no logos, no watermark.
+
+public/bonus/zoom3.png
+Create an image of a single ripe red strawberry with green leaves, large and centered, filling most of the frame, rich surface texture. Glossy iOS-style 3D illustration, smooth rounded shapes, soft studio lighting, rich vivid colors, soft pastel gradient background, square 1:1, 2048x2048, ultra sharp. No text, no logos, no watermark.
+
+public/bonus/shadow1.png
+Create an image of a giraffe standing, full body, side view, whole object visible and centered with margin, medium-to-dark saturated colors, no white parts, clear outline. Glossy iOS-style 3D illustration, smooth rounded shapes, soft studio lighting, rich vivid colors, plain pure white background, no floor, no cast shadow, square 1:1, 2048x2048, ultra sharp. No text, no logos, no watermark.
+
+public/bonus/shadow2.png
+Create an image of a bicycle, full side view, whole object visible and centered with margin, medium-to-dark saturated colors, no white parts, clear outline. Glossy iOS-style 3D illustration, smooth rounded shapes, soft studio lighting, rich vivid colors, plain pure white background, no floor, no cast shadow, square 1:1, 2048x2048, ultra sharp. No text, no logos, no watermark.
+
+public/bonus/shadow3.png
+Create an image of a teapot with a curved spout and handle, side view, whole object visible and centered with margin, medium-to-dark saturated colors, no white parts, clear outline. Glossy iOS-style 3D illustration, smooth rounded shapes, soft studio lighting, rich vivid colors, plain pure white background, no floor, no cast shadow, square 1:1, 2048x2048, ultra sharp. No text, no logos, no watermark.

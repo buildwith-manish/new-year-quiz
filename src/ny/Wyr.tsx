@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import episode from '../../episodes/new-year.json';
 import {ACCENTS, Background, Confetti, FONT, FPS, Firework, GLASS, GOLD, PALETTES, Sfx, Title, YearFlip, findFile, leaving, pop} from './theme';
+import {BONUS, BONUS_LENGTH} from './Bonus';
 import {Watermark} from './Watermark';
 
 const TEASER = 3 * FPS;
@@ -12,7 +13,7 @@ const ROUND_SIZE = 15;
 const TIMER = episode.timerSec * FPS;
 const QUESTION = TIMER + episode.pickSec * FPS;
 const OUTRO = 8 * FPS;
-export const DURATION = TEASER + FLIP + HOOK + 3 * CARD + episode.questions.length * QUESTION + OUTRO;
+export const DURATION = TEASER + FLIP + HOOK + 3 * CARD + episode.questions.length * QUESTION + BONUS_LENGTH + OUTRO;
 const TEASER_N = 42; // Robot Helper vs Pet Dragon
 const CLAMP = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -205,6 +206,7 @@ export const NewYearVideo: React.FC = () => {
     add(`round${r}`, CARD, <><Sfx name="whoosh-fast-1" /><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" accent={accent} length={CARD} step={r + 1} /><Sfx name="impact-soft-1" /></>, [accent, base[1], base[2], accent]);
     episode.questions.slice(r * ROUND_SIZE, (r + 1) * ROUND_SIZE).forEach((q) => add(`q${q.n}`, QUESTION, <Question n={q.n} a={q.a} b={q.b} />, paletteFor(q.n)));
   });
+  BONUS.forEach((b) => add(b.key, b.length, b.node));
   add('outro', OUTRO, (
     <>
       {Array.from({length: 24}, (_, i) => (
