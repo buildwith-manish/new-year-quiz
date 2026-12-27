@@ -14,7 +14,7 @@ const measureVoice = async (): Promise<VoiceLengths> => {
 
 export const Root: React.FC = () => (
   <>
-  <Still id="MovieThumb" component={Thumb} width={1280} height={720} defaultProps={{title: ['GUESS THE', 'MOVIE', ''] as [string, string, string], joiner: '+', images: ['thumbs/lion.png', 'thumbs/crown.png'] as [string, string]}} />
+  <Still id="MovieThumb" component={Thumb} width={1280} height={720} defaultProps={{title: ['GUESS THE', 'MOVIE', ''] as [string, string, string], images: ['thumbs/lion.png', 'thumbs/rock.png', 'thumbs/crown.png']}} />
   <Composition id="MovieQuiz" component={MovieQuiz} durationInFrames={durationFor({})} fps={FPS} width={2560} height={1440}
     defaultProps={{voice: {} as VoiceLengths}}
     calculateMetadata={async () => {
