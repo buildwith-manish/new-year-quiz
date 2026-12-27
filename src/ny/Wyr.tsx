@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentF
 import episode from '../../episodes/new-year.json';
 import {ACCENTS, Background, Confetti, FONT, FPS, Firework, GLASS, GOLD, PALETTES, Sfx, Title, YearFlip, findFile, leaving, pop} from './theme';
 import {BONUS, BONUS_LENGTH} from './Bonus';
+import {Voice, holdFor} from './voice';
 import {Watermark} from './Watermark';
 
 const TEASER = 3 * FPS;
@@ -13,7 +14,11 @@ const ROUND_SIZE = 15;
 const TIMER = episode.timerSec * FPS;
 const QUESTION = TIMER + episode.pickSec * FPS;
 const OUTRO = 8 * FPS;
-export const DURATION = TEASER + FLIP + HOOK + 3 * CARD + episode.questions.length * QUESTION + BONUS_LENGTH + OUTRO;
+const clip = (n: number) => `q${String(n).padStart(2, '0')}`;
+const questionLength = (n: number) => holdFor(QUESTION, TIMER + 9, `${clip(n)}_reveal`);
+const cardLength = (r: number) => holdFor(CARD, 12, `r${r + 1}_card`);
+export const DURATION = TEASER + FLIP + HOOK + episode.rounds.reduce((sum, _, r) => sum + cardLength(r), 0)
+  + episode.questions.reduce((sum, q) => sum + questionLength(q.n), 0) + BONUS_LENGTH + OUTRO;
 const TEASER_N = 42; // Robot Helper vs Pet Dragon
 const CLAMP = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -79,14 +84,14 @@ const OrBadge: React.FC<{length: number}> = ({length}) => {
 };
 
 /** A Dynamic Island: drops in as a small pill, opens to show the count and countdown, then widens to say pick now. */
-const Island: React.FC<{n: number; title: string; finale: boolean}> = ({n, title, finale}) => {
+const Island: React.FC<{n: number; title: string; finale: boolean; length: number}> = ({n, title, finale, length}) => {
   const frame = useCurrentFrame();
   const done = frame >= TIMER;
   const left = Math.max(0, Math.ceil((TIMER - frame) / FPS));
   const urgent = !done && left <= 3;
   const grow = pop(frame - 8);
   const open = pop(frame - TIMER);
-  const out = leaving(frame, QUESTION);
+  const out = leaving(frame, length);
   const beat = urgent ? 1 + 0.14 * Math.exp(-((frame % FPS) / 12)) : 1;
   const color = urgent ? '#FF453A' : done || finale ? GOLD : '#30D158';
   const around = 2 * Math.PI * 62;
@@ -154,9 +159,8 @@ const Teaser: React.FC = () => {
   );
 };
 
-const Question: React.FC<{n: number; a: string; b: string}> = ({n, a, b}) => {
+const Question: React.FC<{n: number; a: string; b: string; length: number}> = ({n, a, b, length}) => {
   const frame = useCurrentFrame();
-  const voice = findFile(`voiceover/q${String(n).padStart(2, '0')}`);
   const finale = n === episode.questions.length;
   return (
     <AbsoluteFill style={{fontFamily: FONT, color: 'white'}}>
@@ -167,18 +171,19 @@ const Question: React.FC<{n: number; a: string; b: string}> = ({n, a, b}) => {
         <Confetti x={2500} y={1300} seed={`r${n}`} count={45} />
       </Sequence>
       {finale ? <FinaleFireworks /> : null}
-      <Option n={n} side="A" label={a} lit={spotlight(frame, 'A')} length={QUESTION} />
-      <Option n={n} side="B" label={b} lit={spotlight(frame, 'B')} length={QUESTION} />
-      <OrBadge length={QUESTION} />
-      <Island n={n} title={finale ? 'Midnight question' : 'Would you rather?'} finale={finale} />
+      <Option n={n} side="A" label={a} lit={spotlight(frame, 'A')} length={length} />
+      <Option n={n} side="B" label={b} lit={spotlight(frame, 'B')} length={length} />
+      <OrBadge length={length} />
+      <Island n={n} title={finale ? 'Midnight question' : 'Would you rather?'} finale={finale} length={length} />
       <Sequence durationInFrames={FPS}><Sfx name="pop-1" /></Sequence>
-      <Sequence from={QUESTION - 18}><Sfx name="swipe-1" volume={0.25} /></Sequence>
+      <Sequence from={length - 18}><Sfx name="swipe-1" volume={0.25} /></Sequence>
       {[3, 2, 1].map((s) => (
         <Sequence key={s} from={TIMER - s * FPS} durationInFrames={FPS}><Sfx name="number-tick-1" /></Sequence>
       ))}
       <Sequence from={TIMER}><Sfx name="chime-success-1" volume={0.5} /></Sequence>
       {finale ? <Sequence from={TIMER}><Sfx name="impact-soft-1" /></Sequence> : null}
-      {voice ? <Sequence from={6}><Audio src={staticFile(voice)} /></Sequence> : null}
+      <Voice id={`${clip(n)}_read`} at={12} />
+      <Voice id={`${clip(n)}_reveal`} at={TIMER + 9} />
     </AbsoluteFill>
   );
 };
@@ -197,14 +202,15 @@ export const NewYearVideo: React.FC = () => {
     at += length;
   };
   // One composed track for the whole intro (teaser, year wheel, title), so nothing repeats or gets cut off.
-  parts.push(<Sequence key="intro-sound" durationInFrames={TEASER + FLIP + HOOK}><Sfx name="intro-ny" volume={0.9} /></Sequence>);
+  parts.push(<Sequence key="intro-sound" durationInFrames={TEASER + FLIP + HOOK}><Audio src={staticFile('kit/sfx/intro-ny.wav')} volume={(f) => interpolate(f, [18, 30, 100, 115, 270, 282], [0.9, 0.35, 0.35, 0.9, 0.9, 0.35], CLAMP)} /></Sequence>);
+  parts.push(<Voice key="teaser-voice" id="teaser" at={30} />, <Voice key="hook-voice" id="hook" at={282} />);
   add('teaser', TEASER, <Teaser />, paletteFor(TEASER_N));
   add('flip', FLIP, <YearFlip length={FLIP} />);
   add('hook', HOOK, <><Title top="Play with your family!" main={episode.title} bottom={episode.subtitle} accent={ACCENTS[0]} length={HOOK} /></>);
   episode.rounds.forEach((round, r) => {
     const accent = ACCENTS[r];
-    add(`round${r}`, CARD, <><Sfx name="whoosh-fast-1" /><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" accent={accent} length={CARD} step={r + 1} /><Sfx name="impact-soft-1" /></>, [accent, base[1], base[2], accent]);
-    episode.questions.slice(r * ROUND_SIZE, (r + 1) * ROUND_SIZE).forEach((q) => add(`q${q.n}`, QUESTION, <Question n={q.n} a={q.a} b={q.b} />, paletteFor(q.n)));
+    add(`round${r}`, cardLength(r), <><Voice id={`r${r + 1}_card`} at={12} /><Sfx name="whoosh-fast-1" /><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" accent={accent} length={cardLength(r)} step={r + 1} /><Sfx name="impact-soft-1" /></>, [accent, base[1], base[2], accent]);
+    episode.questions.slice(r * ROUND_SIZE, (r + 1) * ROUND_SIZE).forEach((q) => add(`q${q.n}`, questionLength(q.n), <Question n={q.n} a={q.a} b={q.b} length={questionLength(q.n)} />, paletteFor(q.n)));
   });
   BONUS.forEach((b) => add(b.key, b.length, b.node));
   add('outro', OUTRO, (
@@ -214,6 +220,7 @@ export const NewYearVideo: React.FC = () => {
       ))}
       <Title top="Which choice was hardest?" main="Happy New Year 2027!" bottom="Comment your pick and subscribe" accent={GOLD} length={OUTRO + 60} />
       <Sfx name="brand-chime-1" />
+      <Voice id="outro" at={45} />
     </>
   ), ['#FF9F0A', '#BF5AF2', '#FF375F', '#5E5CE6']);
   return (

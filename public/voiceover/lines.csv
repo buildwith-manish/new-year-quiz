@@ -1,0 +1,135 @@
+id,text
+teaser,Which would you pick?
+hook,Would you rather… New Year edition!
+r1_card,Round one. The party starts!
+q01_read,Watching fireworks outside… or a cozy couch?
+q01_reveal,Big bangs or big naps?
+q02_read,Pizza forever… or dessert forever?
+q02_reveal,Cheese coma or sugar rush?
+q03_read,Dance till twelve… or play till twelve?
+q03_reveal,Dance feet or game face?
+q04_read,Host the party… or be the guest?
+q04_reveal,Boss mode or cake mode?
+q05_read,New York party… or beach party?
+q05_reveal,City glow or sandy toes?
+q06_read,Sparklers… or confetti cannons?
+q06_reveal,Fizz or boom? Shout it!
+q07_read,Dress up fancy… or stay in pajamas?
+q07_reveal,Glam it or cozy it?
+q08_read,Hot chocolate… or sparkling juice?
+q08_reveal,Cocoa hug or bubbly pop?
+q09_read,Karaoke night… or movie marathon?
+q09_reveal,Mic drop or popcorn flop?
+q10_read,A snowy New Year… or a sunny one?
+q10_reveal,Snow angels or sun tan?
+q11_read,A huge crowd… or just family?
+q11_reveal,Party roar or sofa snuggle?
+q12_read,Chocolate fountain… or popcorn machine?
+q12_reveal,Choco dip or pop pop pop?
+q13_read,Drop the ball… or launch the fireworks?
+q13_reveal,Smash it or blast it?
+q14_read,Treehouse party… or boat party?
+q14_reveal,Climb aboard… or sail away?
+q15_read,Stay up all night… or catch the first sunrise?
+q15_reveal,Midnight hero or sunrise legend?
+r2_card,Round two. Dream big for twenty twenty-seven!
+q16_read,Fifty thousand dollars once… or a trip every month?
+q16_reveal,Cash splash or jet set?
+q17_read,Straight A's… or sports star?
+q17_reveal,Top marks or top scorer?
+q18_read,A new phone… or a gaming setup?
+q18_reveal,Scroll it or game it?
+q19_read,A puppy… or a kitten?
+q19_reveal,Woof or meow? Go!
+q20_read,Speak any language… or play any instrument?
+q20_reveal,Talk it or play it?
+q21_read,No homework… or no chores?
+q21_reveal,No books or no brooms?
+q22_read,Meet your idol… or get a million subscribers?
+q22_reveal,Star selfie or star fame?
+q23_read,Visit space… or dive the deep ocean?
+q23_reveal,Rocket up or dive down?
+q24_read,A dream bedroom… or a swimming pool?
+q24_reveal,Sweet dreams or big splash?
+q25_read,Amazing chef… or amazing artist?
+q25_reveal,Chef's kiss or masterpiece?
+q26_read,More summer… or more winter?
+q26_reveal,Sunburn or snowball?
+q27_read,A theme park pass… or movie tickets?
+q27_reveal,Scream ride or screen time?
+q28_read,Ten new friends… or one best friend?
+q28_reveal,Squad goals or bestie goals?
+q29_read,Win a car… or win a vacation?
+q29_reveal,Keys or tickets? Grab one!
+q30_read,Be a movie star… or rock a big stage?
+q30_reveal,Red carpet or roaring crowd?
+r3_card,Final round. The hardest choices!
+q31_read,See twenty twenty-seven early… or redo one day of twenty twenty-six?
+q31_reveal,Peek ahead or rewind?
+q32_read,Always early… or always lucky?
+q32_reveal,First in line or jackpot?
+q33_read,No phone for a month… or no sweets for a year?
+q33_reveal,Phone detox or sugar detox?
+q34_read,Would you fly… or turn invisible?
+q34_reveal,Wings out or vanish?
+q35_read,Read minds… or talk to animals?
+q35_reveal,Mind spy or pet chat?
+q36_read,Pause time… or rewind ten seconds?
+q36_reveal,Freeze it or undo it?
+q37_read,One huge wish… or a wish every month?
+q37_reveal,One jackpot or monthly magic?
+q38_read,Never tired… or never cold?
+q38_reveal,Endless energy or inner heater?
+q39_read,Teleport anywhere… or time travel once?
+q39_reveal,Zap there or zap back?
+q40_read,Know every answer… or win every game?
+q40_reveal,Big brain or big winner?
+q41_read,Live in a castle… or a spaceship?
+q41_reveal,Crown up or blast off?
+q42_read,A robot helper… or a pet dragon?
+q42_reveal,Beep beep or roar?
+q43_read,Super strong… or super fast?
+q43_reveal,Mighty or lightning?
+q44_read,Have wings… or breathe underwater?
+q44_reveal,Flap or splash? Choose!
+q45_read,Last one! A year of adventure… or a year of luck?
+q45_reveal,Epic quest or lucky streak? Happy New Year!
+b1_card,Bonus time! Zoom in.
+b1_1_read,What is this?
+b1_1_reveal,A pineapple!
+b1_2_read,Look closely…
+b1_2_reveal,A pinecone!
+b1_3_read,Any guesses?
+b1_3_reveal,A strawberry!
+b2_card,Bonus two. Shadow guess.
+b2_1_read,Whose shadow is this?
+b2_1_reveal,A giraffe!
+b2_2_read,What makes this shape?
+b2_2_reveal,A bicycle!
+b2_3_read,One more shadow…
+b2_3_reveal,A teapot!
+b3_card,Bonus three. Find the odd one out.
+b3_1_read,One is facing the other way.
+b3_1_reveal,"Row two, picture three!"
+b3_2_read,Sharp eyes now.
+b3_2_reveal,"Row three, picture two!"
+b3_3_read,Find it fast!
+b3_3_reveal,"Row one, picture four!"
+b4_card,Bonus four. Memory flash!
+b4_1_read,Remember all six.
+b4_1_ask,Which one vanished?
+b4_1_reveal,The baby dragon!
+b4_2_read,Look carefully.
+b4_2_ask,Which one vanished?
+b4_2_reveal,The kitten!
+b4_3_read,Last memory test.
+b4_3_ask,Which one vanished?
+b4_3_reveal,The snowy cabin!
+b5_card,Final bonus. True or false?
+b5_1_read,The first Times Square ball drop was in nineteen oh seven.
+b5_1_reveal,True!
+b5_2_read,Japanese temple bells ring twelve times at New Year.
+b5_2_reveal,False! It’s one hundred and eight.
+b5_3_read,"In Spain, people eat twelve grapes at midnight."
+b5_3_reveal,True!
+outro,"Which choice was hardest? Comment it, subscribe, and have a brilliant twenty twenty-seven!"
