@@ -4,6 +4,7 @@ import episode from '../../episodes/new-year.json';
 import {ACCENTS, Background, Confetti, FONT, FPS, Firework, GLASS, GOLD, PALETTES, Sfx, Title, YearFlip, findFile, leaving, pop} from './theme';
 import {BONUS, BONUS_LENGTH} from './Bonus';
 import {Voice, holdFor} from './voice';
+import {Ending, Music} from './music';
 import {Watermark} from './Watermark';
 
 const TEASER = 3 * FPS;
@@ -212,7 +213,16 @@ export const NewYearVideo: React.FC = () => {
     add(`round${r}`, cardLength(r), <><Voice id={`r${r + 1}_card`} at={12} /><Sfx name="whoosh-fast-1" /><Title top={`Round ${r + 1}`} main={round} bottom="Pick before the timer ends" accent={accent} length={cardLength(r)} step={r + 1} /><Sfx name="impact-soft-1" /></>, [accent, base[1], base[2], accent]);
     episode.questions.slice(r * ROUND_SIZE, (r + 1) * ROUND_SIZE).forEach((q) => add(`q${q.n}`, questionLength(q.n), <Question n={q.n} a={q.a} b={q.b} length={questionLength(q.n)} />, paletteFor(q.n)));
   });
+  // Music: the party song under the three rounds, the puzzle song under the bonus rounds, then the party song's ending.
+  const intro = TEASER + FLIP + HOOK; // the intro has its own composed sound
+  const bonusAt = at;
   BONUS.forEach((b) => add(b.key, b.length, b.node));
+  const outroAt = at;
+  parts.push(
+    <Music key="music-main" track="main" from={intro} to={bonusAt + FPS} />,
+    <Music key="music-bonus" track="bonus" from={bonusAt - FPS} to={outroAt + FPS} />,
+    <Ending key="music-end" from={outroAt} length={OUTRO} />,
+  );
   add('outro', OUTRO, (
     <>
       {Array.from({length: 24}, (_, i) => (
