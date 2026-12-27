@@ -35,7 +35,7 @@ export const Thumb: React.FC<ThumbProps> = ({title, joiner, images}) => {
       {images.map((src, i) => (
         <Img key={src} src={staticFile(src)} style={{position: 'absolute', left: i ? 715 : 100, top: 212, width: 465, height: 385, objectFit: 'contain', filter: STICKER}} />
       ))}
-      <div style={{...text, top: 332, fontSize: 130, color: CYAN}}>{joiner}</div>
+      <div style={{...text, top: joiner === '+' ? 285 : 332, fontSize: joiner === '+' ? 230 : 130, color: CYAN}}>{joiner}</div>
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 28, display: 'flex', justifyContent: 'center'}}>
         <div style={{fontFamily: 'ThumbAnton', fontSize: 54, lineHeight: 1, letterSpacing: 3, color: '#060814', background: CYAN, padding: '10px 34px 13px', borderRadius: 18, boxShadow: '8px 9px 0 #000'}}>
           NEW YEAR 2027
