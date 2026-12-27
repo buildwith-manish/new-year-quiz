@@ -1,6 +1,7 @@
 import React from 'react';
 import {getAudioDurationInSeconds} from '@remotion/media-utils';
-import {Composition, getStaticFiles, staticFile} from 'remotion';
+import {Thumb} from './thumb/Thumb';
+import {Composition, getStaticFiles, Still, staticFile} from 'remotion';
 import {durationFor, MovieQuiz, VoiceLengths} from './ny/Movie';
 import {FPS} from './ny/theme';
 
@@ -12,10 +13,13 @@ const measureVoice = async (): Promise<VoiceLengths> => {
 };
 
 export const Root: React.FC = () => (
+  <>
+  <Still id="MovieThumb" component={Thumb} width={1280} height={720} defaultProps={{title: ['GUESS THE', 'MOVIE', ''] as [string, string, string], joiner: '+', images: ['thumbs/lion.png', 'thumbs/crown.png'] as [string, string]}} />
   <Composition id="MovieQuiz" component={MovieQuiz} durationInFrames={durationFor({})} fps={FPS} width={2560} height={1440}
     defaultProps={{voice: {} as VoiceLengths}}
     calculateMetadata={async () => {
       const voice = await measureVoice();
       return {durationInFrames: durationFor(voice), props: {voice}};
     }} />
+  </>
 );
